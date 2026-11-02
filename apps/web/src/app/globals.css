@@ -13,6 +13,8 @@
   --accent-tint: #dbeafe;
   --warm: #b9701f;
   --warm-tint: #f8ead7;
+  --xp: #15803d;
+  --xp-tint: #dcfce7;
   --danger: #a73c35;
   --danger-tint: #f8e4e1;
   --moss: #2563eb;
@@ -40,6 +42,8 @@ html.dark {
   --accent-tint: #1e2a4a;
   --warm: #f59e0b;
   --warm-tint: #2a2314;
+  --xp: #4ade80;
+  --xp-tint: #14261a;
   --danger: #f87171;
   --danger-tint: #2a1a1a;
   --moss: #60a5fa;
@@ -63,6 +67,8 @@ html.dark {
     --accent-tint: #1e2a4a;
     --warm: #f59e0b;
     --warm-tint: #2a2314;
+    --xp: #4ade80;
+    --xp-tint: #14261a;
     --danger: #f87171;
     --danger-tint: #2a1a1a;
     --moss: #60a5fa;
@@ -985,7 +991,7 @@ ol {
 }
 
 .list-value {
-  color: var(--warm);
+  color: var(--xp);
   font-family: var(--mono);
   font-size: 0.78rem;
   white-space: nowrap;
@@ -1055,7 +1061,7 @@ ol {
 }
 
 .activity-xp {
-  color: var(--accent);
+  color: var(--xp);
   font-family: var(--mono);
   font-size: 0.62rem;
 }

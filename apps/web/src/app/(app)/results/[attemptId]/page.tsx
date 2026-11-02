@@ -66,7 +66,7 @@ export default async function ResultsPage({ params }: { params: Promise<{ attemp
           </div>
           <div>
             <p className="result-stat-label">{t["results.xp"]}</p>
-            <p className="result-stat-value" style={{ color: "var(--warm)" }}>+{review.attempt.xp_awarded}</p>
+            <p className="result-stat-value" style={{ color: "var(--xp)" }}>+{review.attempt.xp_awarded}</p>
           </div>
           <div>
             <p className="result-stat-label">{t["results.missed"]}</p>
