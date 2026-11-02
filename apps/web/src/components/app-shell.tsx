@@ -19,12 +19,11 @@ import {
 } from "./icons";
 
 const NAV = [
-  { href: "/account", key: "nav.account", index: "01", Icon: UserIcon },
-  { href: "/dashboard", key: "nav.dashboard", index: "02", Icon: CompassIcon },
-  { href: "/library", key: "nav.library", index: "03", Icon: LibraryIcon },
-  { href: "/import", key: "nav.import", index: "04", Icon: ImportIcon },
-  { href: "/design", key: "nav.design", index: "05", Icon: PenIcon },
-  { href: "/stats", key: "nav.stats", index: "06", Icon: ChartIcon },
+  { href: "/dashboard", key: "nav.dashboard", index: "01", Icon: CompassIcon },
+  { href: "/library", key: "nav.library", index: "02", Icon: LibraryIcon },
+  { href: "/import", key: "nav.import", index: "03", Icon: ImportIcon },
+  { href: "/design", key: "nav.design", index: "04", Icon: PenIcon },
+  { href: "/stats", key: "nav.stats", index: "05", Icon: ChartIcon },
 ] as const;
 
 function Brand() {
@@ -139,7 +138,6 @@ export function AppShell({ user, children }: { user: User; children: ReactNode }
         </div>
         <NavLinks />
         <div className="sidebar-footer">
-          <UserChip user={user} />
           <div className="row" style={{ justifyContent: "space-between" }}>
             <LanguageButton />
             <ThemeSwitch />
@@ -200,9 +198,7 @@ export function AppShell({ user, children }: { user: User; children: ReactNode }
             </Link>
             <div className="divider" />
             <NavLinks onNavigate={() => setOpen(false)} />
-            <div className="sidebar-footer">
-              <UserChip user={user} />
-            </div>
+            <div className="sidebar-footer" />
           </div>
         </div>
       ) : null}
