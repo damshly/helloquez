@@ -15,4 +15,4 @@ COPY --from=build /out/api /app/api
 COPY --from=build /out/migrate /app/migrate
 USER helloquez
 EXPOSE 8090
-ENTRYPOINT ["/app/api"]
+CMD ["/app/api"]
