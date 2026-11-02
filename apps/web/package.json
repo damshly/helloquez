@@ -1,0 +1,24 @@
+{
+  "name": "helloquez-web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -H 127.0.0.1 -p 3010",
+    "build": "next build",
+    "start": "next start -H 127.0.0.1 -p 3010",
+    "typecheck": "tsc --noEmit",
+    "openapi": "openapi-typescript ../../contracts/openapi/helloquez.v1.yaml -o src/lib/api-schema.ts"
+  },
+  "dependencies": {
+    "next": "16.4.2",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "openapi-typescript": "^7.8.0",
+    "typescript": "^5"
+  }
+}
