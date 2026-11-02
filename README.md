@@ -1,0 +1,90 @@
+# HelloQuez
+
+Turn practice into quests.
+
+HelloQuez is a bilingual (English / Arabic) learning app. Learners import or
+build quizzes, play them one question at a time, and keep XP, streaks and
+session history in a PostgreSQL database.
+
+This repository is a working MVP of the next-generation architecture:
+
+- **Web:** Next.js + TypeScript
+- **API:** Go modular monolith (Chi, pgx, sqlc)
+- **Database:** PostgreSQL
+- **Mobile:** Flutter placeholder, deferred
+- **Contract:** OpenAPI 3.1
+
+The old `soso` project is the functional reference. Its business rules are
+implemented here in Go; its Next.js/SQLite implementation is not reused.
+
+## Quick start
+
+```bash
+# 1. Start PostgreSQL (and Mailpit, unused in the MVP)
+docker compose -f infrastructure/compose/compose.dev.yml up -d postgres
+
+# 2. Start the API on :8090
+make api
+
+# 3. In another terminal, start the web app on :3010
+make web
+```
+
+Open <http://127.0.0.1:3010>.
+
+The API applies database migrations on start in development. In production,
+run `cmd/migrate` as a separate deploy step.
+
+## Repository layout
+
+```text
+apps/api       Go API, migrations and sqlc queries
+apps/web       Next.js application
+apps/mobile    Flutter placeholder (deferred)
+contracts      OpenAPI source of truth
+infrastructure Docker, Caddy, PostgreSQL helpers
+docs           Architecture, decisions and product notes
+scripts        Developer helpers
+```
+
+## Commands
+
+```bash
+make test        # Go tests + web typecheck
+make test-api    # Go unit and integration tests
+make test-web    # Next.js typecheck and build
+make migrate     # apply database migrations
+make seed        # seed the system sample quiz
+make openapi     # regenerate TypeScript API types
+```
+
+## Environment
+
+Copy the examples and adjust if needed:
+
+```bash
+cp apps/api/.env.example apps/api/.env
+cp apps/web/.env.example apps/web/.env.local
+```
+
+The defaults work with the development Compose file:
+
+```text
+HQ_DATABASE_URL=postgres://helloquez:helloquez@127.0.0.1:5432/helloquez?sslmode=disable
+API_INTERNAL_URL=http://127.0.0.1:8090
+```
+
+## MVP scope
+
+Implemented: guest access, email/password accounts, opaque sessions, quiz
+library, JSON import and validation, quiz designer, quiz engine, results,
+server-authoritative XP, streaks, dashboard statistics, English/Arabic with
+RTL/LTR.
+
+Deferred: email verification and password reset delivery, Google OAuth,
+Flutter implementation, offline sync, quiz sharing, leaderboards.
+
+## Data safety
+
+The `soso` project is read-only reference material. This repository never
+imports its code or connects to its SQLite database.
