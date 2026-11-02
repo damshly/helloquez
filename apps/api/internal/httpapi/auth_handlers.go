@@ -96,6 +96,13 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		writeError(w, r, err, s.logger)
 		return
 	}
+	// If the caller was a guest, keep their completed history by moving it to
+	// the account they just signed into.
+	if previous, ok := currentPrincipal(r); ok && previous.user.IsGuest && previous.user.ID != user.ID {
+		if _, claimErr := s.auth.ClaimGuest(r.Context(), previous.user.ID, user.ID); claimErr != nil {
+			s.logger.Warn("guest claim failed", "error", claimErr)
+		}
+	}
 	s.setSessionCookie(w, token, expires)
 	response := authResponse{User: user, ExpiresAt: expires}
 	if wantsMobileToken(r) {

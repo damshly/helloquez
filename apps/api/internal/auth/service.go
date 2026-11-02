@@ -198,6 +198,50 @@ func (s *Service) Authenticate(ctx context.Context, token string) (User, uuid.UU
 	return fromStore(user), session.ID, nil
 }
 
+// ClaimGuest moves a guest's attempts to an authenticated account and removes
+// the guest principal. Conflicting open attempts are abandoned so the account
+// keeps its own active session. Completed attempts and their XP are preserved.
+func (s *Service) ClaimGuest(ctx context.Context, guestID, userID uuid.UUID) (int64, error) {
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return 0, err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	q := store.New(tx)
+
+	guest, err := q.GetUserByID(ctx, guestID)
+	if err != nil || !guest.IsGuest {
+		return 0, nil
+	}
+	target, err := q.GetUserByID(ctx, userID)
+	if err != nil || target.IsGuest {
+		return 0, platform.NotFound("Account not found.")
+	}
+	if _, err := tx.Exec(ctx, `
+		UPDATE attempts
+		SET status = 'abandoned', last_activity_at = now()
+		WHERE user_id = $1
+		  AND status = 'in_progress'
+		  AND quiz_id IN (
+			SELECT quiz_id FROM attempts
+			WHERE user_id = $2 AND status = 'in_progress'
+		  )
+	`, guestID, userID); err != nil {
+		return 0, err
+	}
+	tag, err := tx.Exec(ctx, `UPDATE attempts SET user_id = $1 WHERE user_id = $2`, userID, guestID)
+	if err != nil {
+		return 0, err
+	}
+	if _, err := tx.Exec(ctx, `DELETE FROM users WHERE id = $1 AND is_guest = true`, guestID); err != nil {
+		return 0, err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return 0, err
+	}
+	return tag.RowsAffected(), nil
+}
+
 func (s *Service) Logout(ctx context.Context, sessionID uuid.UUID) error {
 	return s.q.RevokeSession(ctx, sessionID)
 }

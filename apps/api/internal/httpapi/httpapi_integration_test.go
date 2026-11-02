@@ -228,3 +228,88 @@ func TestGuestLifecycleAndUpgrade(t *testing.T) {
 		t.Fatalf("expected 401 after logout, got %d", response.StatusCode)
 	}
 }
+
+func TestLoginClaimsGuestHistory(t *testing.T) {
+	server := newTestServer(t)
+	ctx := context.Background()
+
+	// Create an account, then sign out.
+	var guest struct {
+		User struct {
+			ID uuid.UUID `json:"id"`
+		} `json:"user"`
+	}
+	server.do(t, http.MethodPost, "/v1/auth/guest", map[string]any{}, &guest)
+	var account struct {
+		User struct {
+			ID uuid.UUID `json:"id"`
+		} `json:"user"`
+	}
+	response := server.do(t, http.MethodPost, "/v1/auth/register", map[string]string{
+		"email": "claim@example.com", "password": "password123", "display_name": "Claim",
+	}, &account)
+	if response.StatusCode != http.StatusCreated {
+		t.Fatalf("register status=%d", response.StatusCode)
+	}
+	server.do(t, http.MethodPost, "/v1/auth/logout", map[string]any{}, nil)
+
+	// A new guest completes an attempt. Insert it directly so the test focuses
+	// on the claim transition rather than replaying the quiz UI.
+	var guest2 struct {
+		User struct {
+			ID uuid.UUID `json:"id"`
+		} `json:"user"`
+	}
+	server.do(t, http.MethodPost, "/v1/auth/guest", map[string]any{}, &guest2)
+	var quizID, versionID uuid.UUID
+	if err := server.pool.QueryRow(ctx, `
+		SELECT q.id, v.id FROM quizzes q
+		JOIN quiz_versions v ON v.quiz_id = q.id
+		WHERE q.visibility = 'system' AND q.deleted_at IS NULL
+		ORDER BY v.version_number DESC LIMIT 1`,
+	).Scan(&quizID, &versionID); err != nil {
+		t.Fatalf("select system quiz: %v", err)
+	}
+	attemptID := uuid.New()
+	if _, err := server.pool.Exec(ctx, `
+		INSERT INTO attempts (
+			id, user_id, quiz_id, quiz_version_id, status, total_questions,
+			correct_count, accuracy, xp_awarded, started_at, completed_at,
+			completed_local_date, last_activity_at
+		) VALUES ($1,$2,$3,$4,'completed',1,1,1,15,now(),now(),current_date,now())`,
+		attemptID, guest2.User.ID, quizID, versionID,
+	); err != nil {
+		t.Fatalf("insert attempt: %v", err)
+	}
+
+	// Signing into the existing account while the guest cookie is present
+	// claims the guest's history.
+	response = server.do(t, http.MethodPost, "/v1/auth/login", map[string]string{
+		"email": "claim@example.com", "password": "password123",
+	}, nil)
+	if response.StatusCode != http.StatusOK {
+		t.Fatalf("login status=%d", response.StatusCode)
+	}
+	var stats struct {
+		TotalXP           int `json:"total_xp"`
+		CompletedSessions int `json:"completed_sessions"`
+	}
+	response = server.do(t, http.MethodGet, "/v1/stats", nil, &stats)
+	if response.StatusCode != http.StatusOK || stats.TotalXP != 15 || stats.CompletedSessions != 1 {
+		t.Fatalf("stats status=%d stats=%+v", response.StatusCode, stats)
+	}
+	var owner uuid.UUID
+	if err := server.pool.QueryRow(ctx, `SELECT user_id FROM attempts WHERE id = $1`, attemptID).Scan(&owner); err != nil {
+		t.Fatalf("read owner: %v", err)
+	}
+	if owner != account.User.ID {
+		t.Fatalf("attempt owner=%s want=%s", owner, account.User.ID)
+	}
+	var guestExists bool
+	if err := server.pool.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM users WHERE id = $1)`, guest2.User.ID).Scan(&guestExists); err != nil {
+		t.Fatalf("guest existence: %v", err)
+	}
+	if guestExists {
+		t.Fatal("guest principal should be removed after claim")
+	}
+}
