@@ -1,0 +1,84 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: helloquez
+      POSTGRES_USER: helloquez
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - helloquez-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U helloquez -d helloquez"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks: [backend]
+
+  migrate:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/api.Dockerfile
+    command: ["/app/migrate"]
+    restart: "no"
+    environment:
+      HQ_ENV: production
+      HQ_DATABASE_URL: postgres://helloquez:${POSTGRES_PASSWORD}@postgres:5432/helloquez?sslmode=disable
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [backend]
+
+  api:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/api.Dockerfile
+    restart: unless-stopped
+    environment:
+      HQ_ENV: production
+      HQ_ADDR: :8090
+      HQ_DATABASE_URL: postgres://helloquez:${POSTGRES_PASSWORD}@postgres:5432/helloquez?sslmode=disable
+      HQ_AUTO_MIGRATE: "false"
+      HQ_SEED_ON_START: "true"
+      HQ_SECURE_COOKIE: ${HQ_SECURE_COOKIE:-false}
+      HQ_WEB_URL: ${SITE_URL:-http://localhost}
+      HQ_ALLOWED_ORIGINS: ${SITE_URL:-http://localhost}
+      HQ_LOG_LEVEL: info
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks: [backend, edge]
+
+  web:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/web.Dockerfile
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://api:8090
+      NEXT_PUBLIC_API_BASE: /api
+    depends_on: [api]
+    networks: [edge]
+
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ../caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [web, api]
+    networks: [edge]
+
+volumes:
+  helloquez-pgdata:
+  caddy_data:
+  caddy_config:
+
+networks:
+  edge:
+  backend:
+    internal: true

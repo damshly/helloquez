@@ -1,0 +1,742 @@
+openapi: 3.1.0
+info:
+  title: HelloQuez API
+  version: 1.0.0
+  description: >
+    REST contract for the HelloQuez web and mobile clients. The Go API is the
+    only application-level database owner. Authentication uses an opaque
+    session cookie for the web and a bearer token for mobile clients.
+servers:
+  - url: http://127.0.0.1:8090
+    description: Local development
+  - url: https://helloquez.example.com/api
+    description: Production (same-origin reverse proxy)
+tags:
+  - name: Auth
+  - name: Quizzes
+  - name: Play
+  - name: Stats
+  - name: Health
+paths:
+  /healthz:
+    get:
+      tags: [Health]
+      operationId: health
+      responses:
+        "200":
+          description: Process is alive
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string }
+  /readyz:
+    get:
+      tags: [Health]
+      operationId: ready
+      responses:
+        "200":
+          description: Database is reachable
+        "503":
+          description: Database is unavailable
+  /v1/auth/guest:
+    post:
+      tags: [Auth]
+      operationId: createGuestSession
+      description: Creates a guest principal and an opaque session. Sets the web session cookie.
+      responses:
+        "201":
+          description: Guest session created
+          headers:
+            Set-Cookie:
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+        "200":
+          description: An existing session was returned
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+  /v1/auth/register:
+    post:
+      tags: [Auth]
+      operationId: register
+      description: Creates an account. If the caller is a guest, the same principal is upgraded in place.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RegisterRequest" }
+      responses:
+        "201":
+          description: Account created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+        "409":
+          description: Email already registered
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+  /v1/auth/login:
+    post:
+      tags: [Auth]
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginRequest" }
+      responses:
+        "200":
+          description: Signed in
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+  /v1/auth/logout:
+    post:
+      tags: [Auth]
+      operationId: logout
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      responses:
+        "204":
+          description: Session revoked
+  /v1/me:
+    get:
+      tags: [Auth]
+      operationId: getMe
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      responses:
+        "200":
+          description: Current principal
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [user]
+                properties:
+                  user: { $ref: "#/components/schemas/User" }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    patch:
+      tags: [Auth]
+      operationId: updateMe
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateMeRequest" }
+      responses:
+        "200":
+          description: Updated principal
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user: { $ref: "#/components/schemas/User" }
+  /v1/quizzes:
+    get:
+      tags: [Quizzes]
+      operationId: listQuizzes
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      responses:
+        "200":
+          description: Visible quizzes
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [quizzes]
+                properties:
+                  quizzes:
+                    type: array
+                    items: { $ref: "#/components/schemas/QuizSummary" }
+    post:
+      tags: [Quizzes]
+      operationId: importQuiz
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DocumentRequest" }
+      responses:
+        "201":
+          description: Imported
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ImportResult" }
+        "200":
+          description: Duplicate document returned
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ImportResult" }
+        "422":
+          description: Invalid quiz document
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+  /v1/quizzes/validate:
+    post:
+      tags: [Quizzes]
+      operationId: validateQuiz
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DocumentRequest" }
+      responses:
+        "200":
+          description: Valid document
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  summary: { $ref: "#/components/schemas/ImportSummary" }
+        "422":
+          description: Invalid document
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+  /v1/quizzes/design:
+    post:
+      tags: [Quizzes]
+      operationId: saveDesignedQuiz
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DocumentRequest" }
+      responses:
+        "201":
+          description: Designed quiz saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ImportResult" }
+        "422":
+          description: Invalid document
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+  /v1/quizzes/{quizID}:
+    parameters:
+      - $ref: "#/components/parameters/QuizID"
+    get:
+      tags: [Quizzes]
+      operationId: getQuiz
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      parameters:
+        - name: include
+          in: query
+          description: Use "answers" to include the answer key. Owner only.
+          schema: { type: string, enum: [answers] }
+      responses:
+        "200":
+          description: Quiz detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/QuizDetail" }
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags: [Quizzes]
+      operationId: updateQuiz
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DocumentRequest" }
+      responses:
+        "200":
+          description: New version created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ImportResult" }
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Quizzes]
+      operationId: deleteQuiz
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      responses:
+        "204":
+          description: Deleted or archived
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/attempts:
+    post:
+      tags: [Play]
+      operationId: startAttempt
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StartAttemptRequest" }
+      responses:
+        "200":
+          description: New or resumed attempt
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AttemptState" }
+        "404":
+          $ref: "#/components/responses/NotFound"
+    get:
+      tags: [Play]
+      operationId: listCompletedAttempts
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        "200":
+          description: Completed attempts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  attempts:
+                    type: array
+                    items: { $ref: "#/components/schemas/HistoryItem" }
+  /v1/attempts/{attemptID}:
+    parameters:
+      - $ref: "#/components/parameters/AttemptID"
+    get:
+      tags: [Play]
+      operationId: getAttempt
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      responses:
+        "200":
+          description: Attempt state
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AttemptState" }
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/attempts/{attemptID}/answers/{questionID}:
+    parameters:
+      - $ref: "#/components/parameters/AttemptID"
+      - $ref: "#/components/parameters/QuestionID"
+    put:
+      tags: [Play]
+      operationId: submitAnswer
+      description: Idempotent. The first recorded answer wins; a repeat returns the stored feedback.
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SubmitAnswerRequest" }
+      responses:
+        "200":
+          description: Server-scored feedback
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  feedback: { $ref: "#/components/schemas/Feedback" }
+        "409":
+          description: Attempt already finished
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+  /v1/attempts/{attemptID}/complete:
+    parameters:
+      - $ref: "#/components/parameters/AttemptID"
+    post:
+      tags: [Play]
+      operationId: completeAttempt
+      description: Idempotent. XP is awarded exactly once.
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      responses:
+        "200":
+          description: Completed attempt
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  attempt: { $ref: "#/components/schemas/AttemptView" }
+        "409":
+          description: Attempt incomplete or abandoned
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+  /v1/attempts/{attemptID}/abandon:
+    parameters:
+      - $ref: "#/components/parameters/AttemptID"
+    post:
+      tags: [Play]
+      operationId: abandonAttempt
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      responses:
+        "204":
+          description: Attempt abandoned
+        "409":
+          description: Attempt already completed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+  /v1/attempts/{attemptID}/review:
+    parameters:
+      - $ref: "#/components/parameters/AttemptID"
+    get:
+      tags: [Play]
+      operationId: reviewAttempt
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      responses:
+        "200":
+          description: Completed attempt review
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Review" }
+        "409":
+          description: Attempt is not completed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+  /v1/stats:
+    get:
+      tags: [Stats]
+      operationId: getStats
+      security: [{ cookieAuth: [] }, { bearerAuth: [] }]
+      responses:
+        "200":
+          description: Dashboard statistics for the current principal
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Dashboard" }
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: hq_session
+    bearerAuth:
+      type: http
+      scheme: bearer
+  parameters:
+    QuizID:
+      name: quizID
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    AttemptID:
+      name: attemptID
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    QuestionID:
+      name: questionID
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  responses:
+    Unauthorized:
+      description: Missing or invalid session
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    NotFound:
+      description: Resource not found or not owned by the caller
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }
+        fields:
+          type: array
+          items: { $ref: "#/components/schemas/FieldError" }
+        issues:
+          type: array
+          items: { $ref: "#/components/schemas/Issue" }
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error: { $ref: "#/components/schemas/Error" }
+    FieldError:
+      type: object
+      properties:
+        field: { type: string }
+        code: { type: string }
+        message: { type: string }
+    Issue:
+      type: object
+      required: [path, code, message]
+      properties:
+        path: { type: string }
+        code: { type: string }
+        message: { type: string }
+        hint: { type: string }
+    User:
+      type: object
+      required: [id, is_guest, display_name, locale, timezone, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string }
+        is_guest: { type: boolean }
+        display_name: { type: string }
+        locale: { type: string, enum: [en, ar] }
+        timezone: { type: string }
+        created_at: { type: string, format: date-time }
+    AuthResponse:
+      type: object
+      required: [user, expires_at]
+      properties:
+        user: { $ref: "#/components/schemas/User" }
+        expires_at: { type: string, format: date-time }
+        session_token:
+          type: string
+          description: Only present when the request sends X-Client-Kind mobile.
+    RegisterRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 8 }
+        display_name: { type: string }
+        locale: { type: string, enum: [en, ar] }
+        timezone: { type: string }
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string }
+    UpdateMeRequest:
+      type: object
+      properties:
+        display_name: { type: string }
+        locale: { type: string, enum: [en, ar] }
+        timezone: { type: string }
+    QuizSummary:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        owner_id: { type: string, format: uuid }
+        title: { type: string }
+        description: { type: string }
+        source: { type: string, enum: [system, import, designed] }
+        visibility: { type: string, enum: [system, private] }
+        question_count: { type: integer }
+        completed_attempts: { type: integer }
+        best_accuracy:
+          type: [number, "null"]
+        total_xp: { type: integer }
+        in_progress_attempt_id: { type: string, format: uuid }
+        is_owner: { type: boolean }
+        updated_at: { type: string, format: date-time }
+    QuizOption:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        option_ref: { type: string }
+        text: { type: string }
+    QuizQuestion:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        source_id: { type: string }
+        position: { type: integer }
+        type: { type: string, enum: [multiple_choice, true_false] }
+        prompt: { type: string }
+        explanation: { type: string }
+        options:
+          type: array
+          items: { $ref: "#/components/schemas/QuizOption" }
+        correct_option_id: { type: string }
+        correct_answer: { type: boolean }
+    QuizDetail:
+      type: object
+      properties:
+        quiz: { $ref: "#/components/schemas/QuizSummary" }
+        version_id: { type: string, format: uuid }
+        version: { type: integer }
+        questions:
+          type: array
+          items: { $ref: "#/components/schemas/QuizQuestion" }
+    ImportSummary:
+      type: object
+      properties:
+        question_count: { type: integer }
+        multiple_choice_count: { type: integer }
+        true_false_count: { type: integer }
+        option_count: { type: integer }
+        questions_with_explanations: { type: integer }
+    ImportResult:
+      type: object
+      properties:
+        quiz_id: { type: string, format: uuid }
+        status: { type: string, enum: [imported, duplicate, updated] }
+        existing_quiz_id: { type: string, format: uuid }
+        existing_title: { type: string }
+        version: { type: integer }
+    DocumentRequest:
+      type: object
+      required: [document]
+      properties:
+        document: { type: string, description: Raw quiz JSON text }
+        mode: { type: string, enum: [create, copy] }
+    AttemptView:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        quiz_id: { type: string, format: uuid }
+        quiz_version_id: { type: string, format: uuid }
+        status: { type: string, enum: [in_progress, completed, abandoned] }
+        total_questions: { type: integer }
+        correct_count: { type: integer }
+        accuracy: { type: number }
+        xp_awarded: { type: integer }
+        started_at: { type: string, format: date-time }
+        completed_at: { type: string, format: date-time }
+        bonus_label: { type: string }
+    PlayerQuestion:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        position: { type: integer }
+        type: { type: string, enum: [multiple_choice, true_false] }
+        prompt: { type: string }
+        options:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              text: { type: string }
+    Feedback:
+      type: object
+      properties:
+        question_id: { type: string, format: uuid }
+        is_correct: { type: boolean }
+        selected_option_id: { type: string, format: uuid }
+        selected_option_text: { type: string }
+        selected_answer: { type: boolean }
+        correct_option_id: { type: string, format: uuid }
+        correct_option_text: { type: string }
+        correct_answer: { type: boolean }
+        explanation: { type: string }
+    AttemptState:
+      type: object
+      properties:
+        attempt: { $ref: "#/components/schemas/AttemptView" }
+        quiz_title: { type: string }
+        questions:
+          type: array
+          items: { $ref: "#/components/schemas/PlayerQuestion" }
+        answers:
+          type: array
+          items: { $ref: "#/components/schemas/Feedback" }
+    ReviewEntry:
+      type: object
+      properties:
+        question_id: { type: string, format: uuid }
+        position: { type: integer }
+        type: { type: string, enum: [multiple_choice, true_false] }
+        prompt: { type: string }
+        explanation: { type: string }
+        is_correct: { type: boolean }
+        selected_option_id: { type: string, format: uuid }
+        selected_option_text: { type: string }
+        selected_answer: { type: boolean }
+        correct_option_id: { type: string, format: uuid }
+        correct_option_text: { type: string }
+        correct_answer: { type: boolean }
+    Review:
+      type: object
+      properties:
+        attempt: { $ref: "#/components/schemas/AttemptView" }
+        quiz_title: { type: string }
+        entries:
+          type: array
+          items: { $ref: "#/components/schemas/ReviewEntry" }
+    HistoryItem:
+      type: object
+      properties:
+        attempt: { $ref: "#/components/schemas/AttemptView" }
+        quiz_title: { type: string }
+    StartAttemptRequest:
+      type: object
+      required: [quiz_id]
+      properties:
+        quiz_id: { type: string, format: uuid }
+        client_attempt_id: { type: string, format: uuid }
+        client_created_at: { type: string, format: date-time }
+    SubmitAnswerRequest:
+      type: object
+      properties:
+        option_id: { type: string, format: uuid }
+        answer: { type: boolean }
+    Daily:
+      type: object
+      properties:
+        date: { type: string, format: date }
+        attempts: { type: integer }
+        xp: { type: integer }
+    Recent:
+      type: object
+      properties:
+        attempt_id: { type: string, format: uuid }
+        quiz_id: { type: string, format: uuid }
+        quiz_title: { type: string }
+        correct_count: { type: integer }
+        total_questions: { type: integer }
+        accuracy: { type: number }
+        xp_awarded: { type: integer }
+        completed_at: { type: string, format: date-time }
+    QuizBreakdown:
+      type: object
+      properties:
+        quiz_id: { type: string, format: uuid }
+        title: { type: string }
+        completed_attempts: { type: integer }
+        best_accuracy: { type: number }
+        total_xp: { type: integer }
+        last_attempt_at: { type: string, format: date-time }
+    Dashboard:
+      type: object
+      properties:
+        total_xp: { type: integer }
+        quiz_count: { type: integer }
+        completed_sessions: { type: integer }
+        abandoned_sessions: { type: integer }
+        total_answers: { type: integer }
+        correct_answers: { type: integer }
+        accuracy: { type: number }
+        average_attempt_accuracy: { type: number }
+        current_streak: { type: integer }
+        longest_streak: { type: integer }
+        last_active_at: { type: string, format: date-time }
+        daily:
+          type: array
+          items: { $ref: "#/components/schemas/Daily" }
+        quizzes:
+          type: array
+          items: { $ref: "#/components/schemas/QuizBreakdown" }
+        recent:
+          type: array
+          items: { $ref: "#/components/schemas/Recent" }

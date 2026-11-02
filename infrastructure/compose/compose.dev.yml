@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: helloquez-postgres
+    environment:
+      POSTGRES_DB: helloquez
+      POSTGRES_USER: helloquez
+      POSTGRES_PASSWORD: helloquez
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - helloquez-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U helloquez -d helloquez"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  helloquez-pgdata:
