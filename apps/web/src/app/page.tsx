@@ -5,6 +5,7 @@ import { getLocale } from "@/lib/server-locale";
 import { getDictionary } from "@/lib/dictionary";
 import { GuestButton } from "@/components/guest-button";
 import { LocaleSwitch } from "@/components/locale-switch";
+import { ThemeSwitch } from "@/components/theme-switch";
 import { ArrowIcon, ImportIcon, SparkIcon, CompassIcon } from "@/components/icons";
 
 export default async function LandingPage() {
@@ -26,6 +27,7 @@ export default async function LandingPage() {
           </Link>
           <div className="row">
             <LocaleSwitch />
+            <ThemeSwitch />
             <Link href="/sign-in" className="btn btn-secondary btn-sm">
               {t["landing.signin"]}
             </Link>

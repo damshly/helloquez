@@ -4,6 +4,7 @@ import { getSessionUser } from "@/lib/api";
 import { getLocale } from "@/lib/server-locale";
 import { getDictionary } from "@/lib/dictionary";
 import { LocaleSwitch } from "@/components/locale-switch";
+import { ThemeSwitch } from "@/components/theme-switch";
 
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
   const user = await getSessionUser();
@@ -30,8 +31,9 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
       </aside>
       <section className="auth-panel">
         <div className="auth-card">
-          <div style={{ display: "flex", justifyContent: "flex-end", marginBlockEnd: "1rem" }}>
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.5rem", marginBlockEnd: "1rem" }}>
             <LocaleSwitch compact />
+            <ThemeSwitch compact />
           </div>
           {children}
         </div>

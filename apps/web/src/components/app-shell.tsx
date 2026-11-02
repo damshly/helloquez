@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import type { User } from "@/lib/api-types";
 import { useI18n } from "./i18n-provider";
+import { ThemeSwitch } from "./theme-switch";
 import { LocaleSwitch } from "./locale-switch";
 import {
   ChartIcon,
@@ -124,7 +125,10 @@ export function AppShell({ user, children }: { user: User; children: ReactNode }
         <NavLinks />
         <div className="sidebar-footer">
           <UserChip user={user} />
-          <LanguageButton />
+          <div className="row" style={{ justifyContent: "space-between" }}>
+            <LanguageButton />
+            <ThemeSwitch />
+          </div>
         </div>
       </aside>
 
@@ -132,6 +136,7 @@ export function AppShell({ user, children }: { user: User; children: ReactNode }
         <Brand />
         <div className="row">
           <LocaleSwitch compact />
+          <ThemeSwitch compact />
           <button
             type="button"
             className="btn btn-secondary btn-sm"

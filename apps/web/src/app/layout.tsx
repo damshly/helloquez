@@ -19,11 +19,14 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+const themeScript = `(function(){try{var s=localStorage.getItem('helloquez-theme')||'system';var d=s==='dark'||(s==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);document.documentElement.classList.toggle('light',s==='light');}catch(e){}})();`;
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
   return (
-    <html lang={htmlLang(locale)} dir={dirOf(locale)}>
+    <html lang={htmlLang(locale)} dir={dirOf(locale)} suppressHydrationWarning>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <I18nProvider locale={locale}>{children}</I18nProvider>
       </body>
     </html>
