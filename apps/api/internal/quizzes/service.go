@@ -134,7 +134,7 @@ func (s *Service) Get(ctx context.Context, userID, quizID uuid.UUID, includeAnsw
 	}
 	ownerID := platform.UUIDPtr(quiz.OwnerID)
 	isOwner := ownerID != nil && *ownerID == userID
-	if includeAnswers && !isOwner {
+	if includeAnswers && !isOwner && quiz.Visibility != "system" {
 		return Detail{}, platform.Forbidden("Only the quiz owner can view the answer key.")
 	}
 	detail := Detail{
