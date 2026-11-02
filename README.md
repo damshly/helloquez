@@ -32,6 +32,23 @@ make web
 
 Open <http://127.0.0.1:3010>.
 
+### Open it from your phone or another computer
+
+Both development servers bind to all interfaces. Find this machine's LAN
+address:
+
+```bash
+ip -4 addr show scope global | grep 'inet '
+```
+
+Then open `http://<your-lan-ip>:3010` on a device connected to the same
+router. The Go API accepts development requests from loopback and private
+network origins; production still uses an exact origin allowlist.
+
+This is a development server over plain HTTP. Only do this on a network you
+trust. The session cookie is httpOnly but is not marked `Secure` until
+`HQ_SECURE_COOKIE=true` is used behind HTTPS.
+
 The API applies database migrations on start in development. In production,
 run `cmd/migrate` as a separate deploy step.
 

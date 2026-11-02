@@ -45,7 +45,7 @@ func (s *Server) Router() http.Handler {
 	r.Use(requestLogger(s.logger))
 	r.Use(recoverPanics(s.logger))
 	r.Use(cors(s.cfg.AllowedOrigins))
-	r.Use(originCheck(s.cfg.AllowedOrigins, s.cfg.WebURL))
+	r.Use(originCheck(s.cfg.AllowedOrigins, s.cfg.WebURL, s.cfg.Env != "production"))
 	r.Use(s.optionalAuth)
 
 	r.Get("/healthz", func(w http.ResponseWriter, r *http.Request) {

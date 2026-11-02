@@ -3,7 +3,9 @@ package httpapi
 import (
 	"context"
 	"log/slog"
+	"net"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
@@ -135,7 +137,7 @@ func cors(allowedOrigins []string) func(http.Handler) http.Handler {
 
 // originCheck rejects cross-site cookie-authenticated writes. Requests without
 // an Origin header (curl, mobile) are allowed; authorization still applies.
-func originCheck(allowedOrigins []string, webURL string) func(http.Handler) http.Handler {
+func originCheck(allowedOrigins []string, webURL string, allowPrivateNetwork bool) func(http.Handler) http.Handler {
 	allowed := make(map[string]struct{}, len(allowedOrigins)+1)
 	for _, origin := range allowedOrigins {
 		allowed[origin] = struct{}{}
@@ -156,6 +158,10 @@ func originCheck(allowedOrigins []string, webURL string) func(http.Handler) http
 			}
 			if _, ok := allowed[origin]; !ok {
 				if strings.HasPrefix(origin, "http://127.0.0.1:") || strings.HasPrefix(origin, "http://localhost:") {
+					next.ServeHTTP(w, r)
+					return
+				}
+				if allowPrivateNetwork && isPrivateNetworkOrigin(origin) {
 					next.ServeHTTP(w, r)
 					return
 				}
@@ -205,4 +211,21 @@ func bearerToken(r *http.Request) string {
 		return ""
 	}
 	return strings.TrimSpace(token)
+}
+
+// isPrivateNetworkOrigin allows a development machine to be opened from a
+// phone or another computer on the same router. It is intentionally limited
+// to loopback, RFC1918/ULA addresses and .local hostnames; production uses an
+// exact allowlist.
+func isPrivateNetworkOrigin(origin string) bool {
+	parsed, err := url.Parse(origin)
+	if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") {
+		return false
+	}
+	host := parsed.Hostname()
+	if strings.HasSuffix(strings.ToLower(host), ".local") {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && (ip.IsLoopback() || ip.IsPrivate())
 }
