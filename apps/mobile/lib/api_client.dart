@@ -21,8 +21,9 @@ class ApiClient {
     }
   }
 
-  Future<Map<String, String>> _headers() async {
+  Future<Map<String, String>> _headers({bool mobile = false}) async {
     final headers = <String, String>{'Content-Type': 'application/json'};
+    if (mobile) headers['X-Client-Kind'] = 'mobile';
     final token = await this.token;
     if (token != null && token.isNotEmpty) {
       headers['Authorization'] = 'Bearer $token';
@@ -32,20 +33,8 @@ class ApiClient {
 
   Uri _uri(String path) => Uri.parse('$baseUrl$path');
 
-  Future<Map<String, dynamic>> guest() async {
-    final response = await http.post(_uri('/v1/auth/guest'), headers: await _headers());
-    _check(response);
-    final body = jsonDecode(response.body) as Map<String, dynamic>;
-    await setToken(body['session_token'] as String? ?? (response.headers['set-cookie']));
-    // The web cookie is not available to mobile; the API also returns the token
-    // only when X-Client-Kind is mobile. Ask for it explicitly.
-    return body;
-  }
-
   Future<Map<String, dynamic>> guestMobile() async {
-    final headers = await _headers();
-    headers['X-Client-Kind'] = 'mobile';
-    final response = await http.post(_uri('/v1/auth/guest'), headers: headers);
+    final response = await http.post(_uri('/v1/auth/guest'), headers: await _headers(mobile: true));
     _check(response);
     final body = jsonDecode(response.body) as Map<String, dynamic>;
     await setToken(body['session_token'] as String?);
@@ -53,11 +42,9 @@ class ApiClient {
   }
 
   Future<Map<String, dynamic>> login(String email, String password) async {
-    final headers = await _headers();
-    headers['X-Client-Kind'] = 'mobile';
     final response = await http.post(
       _uri('/v1/auth/login'),
-      headers: headers,
+      headers: await _headers(mobile: true),
       body: jsonEncode({'email': email, 'password': password}),
     );
     _check(response);
@@ -67,11 +54,9 @@ class ApiClient {
   }
 
   Future<Map<String, dynamic>> register(String email, String password, String name) async {
-    final headers = await _headers();
-    headers['X-Client-Kind'] = 'mobile';
     final response = await http.post(
       _uri('/v1/auth/register'),
-      headers: headers,
+      headers: await _headers(mobile: true),
       body: jsonEncode({
         'email': email,
         'password': password,
@@ -99,9 +84,45 @@ class ApiClient {
     return jsonDecode(response.body) as Map<String, dynamic>;
   }
 
-  Future<void> logout() async {
-    final response = await http.post(_uri('/v1/auth/logout'), headers: await _headers());
+  Future<Map<String, dynamic>> startAttempt(String quizId, String clientAttemptId) async {
+    final response = await http.post(
+      _uri('/v1/attempts'),
+      headers: await _headers(),
+      body: jsonEncode({'quiz_id': quizId, 'client_attempt_id': clientAttemptId}),
+    );
     _check(response);
+    return jsonDecode(response.body) as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> submitAnswer(
+    String attemptId,
+    String questionId, {
+    String? optionId,
+    bool? answer,
+  }) async {
+    final response = await http.put(
+      _uri('/v1/attempts/$attemptId/answers/$questionId'),
+      headers: await _headers(),
+      body: jsonEncode({
+        if (optionId != null) 'option_id': optionId,
+        if (answer != null) 'answer': answer,
+      }),
+    );
+    _check(response);
+    return jsonDecode(response.body) as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> completeAttempt(String attemptId) async {
+    final response = await http.post(
+      _uri('/v1/attempts/$attemptId/complete'),
+      headers: await _headers(),
+    );
+    _check(response);
+    return jsonDecode(response.body) as Map<String, dynamic>;
+  }
+
+  Future<void> logout() async {
+    await http.post(_uri('/v1/auth/logout'), headers: await _headers());
     await setToken(null);
   }
 

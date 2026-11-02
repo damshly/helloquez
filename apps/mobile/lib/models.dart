@@ -80,12 +80,14 @@ class Quiz {
   final String title;
   final String description;
   final List<QuizQuestion> questions;
+  final String? remoteId;
   final String syncState;
   Quiz({
     required this.id,
     required this.title,
     this.description = '',
     this.questions = const [],
+    this.remoteId,
     this.syncState = 'local',
   });
 
@@ -102,6 +104,7 @@ class Quiz {
                 ))
             .toList(),
         syncState: json['sync_state'] as String? ?? 'local',
+        remoteId: json['remote_id'] as String?,
       );
 
   factory Quiz.fromApi(Map<String, dynamic> json) {
@@ -145,6 +148,7 @@ class Quiz {
       title: json['title'] as String,
       description: json['description'] as String? ?? '',
       questions: questions,
+      remoteId: json['id'] as String,
       syncState: 'synced',
     );
   }

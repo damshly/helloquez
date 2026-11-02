@@ -18,12 +18,17 @@ class AppDatabase {
     final path = p.join(dir.path, 'helloquez.db');
     _db = await openDatabase(
       path,
-      version: 1,
+      version: 2,
       onCreate: (db, version) async {
         await _createSchema(db);
       },
       onOpen: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await db.execute('ALTER TABLE quizzes ADD COLUMN remote_id TEXT');
+        }
       },
     );
     return _db!;
@@ -35,6 +40,7 @@ CREATE TABLE quizzes (
   id TEXT PRIMARY KEY,
   title TEXT NOT NULL,
   description TEXT NOT NULL DEFAULT '',
+  remote_id TEXT,
   sync_state TEXT NOT NULL DEFAULT 'local'
 );
 ''');
@@ -112,6 +118,7 @@ CREATE TABLE settings (
         'id': quiz.id,
         'title': quiz.title,
         'description': quiz.description,
+        'remote_id': quiz.remoteId,
         'sync_state': quiz.syncState,
       }, conflictAlgorithm: ConflictAlgorithm.replace);
       await txn.delete('questions', where: 'quiz_id = ?', whereArgs: [quiz.id]);
@@ -153,6 +160,7 @@ CREATE TABLE settings (
         title: row['title'] as String,
         description: row['description'] as String? ?? '',
         questions: questions,
+        remoteId: row['remote_id'] as String?,
         syncState: row['sync_state'] as String? ?? 'local',
       ));
     }
@@ -170,6 +178,7 @@ CREATE TABLE settings (
       title: row['title'] as String,
       description: row['description'] as String? ?? '',
       questions: questions,
+      remoteId: row['remote_id'] as String?,
       syncState: row['sync_state'] as String? ?? 'local',
     );
   }
@@ -208,6 +217,26 @@ CREATE TABLE settings (
       ));
     }
     return questions;
+  }
+
+  Future<List<Map<String, dynamic>>> pendingAttempts() async {
+    final db = await database;
+    return db.query('attempts', where: "sync_state = 'pending' AND status = 'completed'");
+  }
+
+  Future<List<Map<String, dynamic>>> answersFor(String attemptId) async {
+    final db = await database;
+    return db.query('answers', where: 'attempt_id = ?', whereArgs: [attemptId]);
+  }
+
+  Future<void> markAttemptSynced(String attemptId, int xp) async {
+    final db = await database;
+    await db.update(
+      'attempts',
+      {'sync_state': 'synced', 'xp_awarded': xp, 'status': 'completed'},
+      where: 'id = ?',
+      whereArgs: [attemptId],
+    );
   }
 
   Future<void> deleteQuiz(String id) async {

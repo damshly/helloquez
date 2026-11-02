@@ -6,6 +6,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'api_client.dart';
 import 'database.dart';
 import 'models.dart';
+import 'sync_service.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -575,16 +576,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _sync() async {
     final client = await _client();
+    final sync = SyncService(client: client, database: AppDatabase.instance);
     try {
-      final summaries = await client.listQuizzes();
-      int count = 0;
-      for (final item in summaries) {
-        final detail = await client.quizDetail(item['id'] as String);
-        final quiz = Quiz.fromApi(detail);
-        await AppDatabase.instance.saveQuiz(quiz);
-        count++;
-      }
-      setState(() => _status = 'Synced $count quizzes');
+      final catalog = await sync.syncCatalog();
+      final attempts = await sync.syncAttempts();
+      setState(() => _status = '$catalog. $attempts.');
     } catch (error) {
       setState(() => _status = 'Sync failed: $error');
     }
