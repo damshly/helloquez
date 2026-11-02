@@ -19,12 +19,12 @@ import {
 } from "./icons";
 
 const NAV = [
-  { href: "/dashboard", key: "nav.dashboard", index: "01", Icon: CompassIcon },
-  { href: "/library", key: "nav.library", index: "02", Icon: LibraryIcon },
-  { href: "/import", key: "nav.import", index: "03", Icon: ImportIcon },
-  { href: "/design", key: "nav.design", index: "04", Icon: PenIcon },
-  { href: "/stats", key: "nav.stats", index: "05", Icon: ChartIcon },
-  { href: "/account", key: "nav.account", index: "06", Icon: UserIcon },
+  { href: "/account", key: "nav.account", index: "01", Icon: UserIcon },
+  { href: "/dashboard", key: "nav.dashboard", index: "02", Icon: CompassIcon },
+  { href: "/library", key: "nav.library", index: "03", Icon: LibraryIcon },
+  { href: "/import", key: "nav.import", index: "04", Icon: ImportIcon },
+  { href: "/design", key: "nav.design", index: "05", Icon: PenIcon },
+  { href: "/stats", key: "nav.stats", index: "06", Icon: ChartIcon },
 ] as const;
 
 function Brand() {
@@ -122,6 +122,21 @@ export function AppShell({ user, children }: { user: User; children: ReactNode }
     <div className="shell">
       <aside className="sidebar">
         <Brand />
+        <div className="sidebar-profile">
+          <Link href="/account" className="sidebar-profile-link">
+            <span className="user-avatar" style={{ width: "2.6rem", height: "2.6rem", fontSize: "1.15rem" }}>
+              {user.is_guest ? "G" : (user.display_name || user.email || "U").slice(0, 1).toUpperCase()}
+            </span>
+            <span className="sidebar-profile-text">
+              <span className="user-name" style={{ maxWidth: "11rem" }}>
+                {user.is_guest ? t("nav.guest") : user.display_name || user.email || t("nav.member")}
+              </span>
+              <span className="user-kind">
+                {user.is_guest ? t("nav.guest") : user.email || t("nav.member")}
+              </span>
+            </span>
+          </Link>
+        </div>
         <NavLinks />
         <div className="sidebar-footer">
           <UserChip user={user} />
@@ -169,6 +184,20 @@ export function AppShell({ user, children }: { user: User; children: ReactNode }
                 <CloseIcon />
               </button>
             </div>
+            <div className="divider" />
+            <Link href="/account" className="sidebar-profile-link" onClick={() => setOpen(false)}>
+              <span className="user-avatar" style={{ width: "2.4rem", height: "2.4rem" }}>
+                {user.is_guest ? "G" : (user.display_name || user.email || "U").slice(0, 1).toUpperCase()}
+              </span>
+              <span className="sidebar-profile-text">
+                <span className="user-name">
+                  {user.is_guest ? t("nav.guest") : user.display_name || user.email || t("nav.member")}
+                </span>
+                <span className="user-kind">
+                  {user.is_guest ? t("nav.guest") : user.email || t("nav.member")}
+                </span>
+              </span>
+            </Link>
             <div className="divider" />
             <NavLinks onNavigate={() => setOpen(false)} />
             <div className="sidebar-footer">
