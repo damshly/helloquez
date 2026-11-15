@@ -19,8 +19,8 @@ class HelloQuezApp extends StatelessWidget {
       title: 'HelloQuez',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0C6B5D)),
-        scaffoldBackgroundColor: const Color(0xFFF4F1E9),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2563EB)),
+        scaffoldBackgroundColor: const Color(0xFFFFFFFF),
         useMaterial3: true,
       ),
       initialRoute: '/',
