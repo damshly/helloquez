@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "title": "أساسيات C#: المصفوفات والمجموعات",
+  "description": "المصفوفات وList وDictionary.",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "prompt": "أي عبارة تنشئ مصفوفة من 5 أعداد صحيحة؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "int[] numbers = new int[5];"
+        },
+        {
+          "id": "b",
+          "text": "int numbers = new int[5];"
+        },
+        {
+          "id": "c",
+          "text": "int[] numbers = 5;"
+        },
+        {
+          "id": "d",
+          "text": "List<int> numbers = new int[5];"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "الصيغة int[] numbers = new int[5]; تنشئ مصفوفة من خمسة أعداد صحيحة."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "prompt": "ما فهرس أول عنصر في مصفوفة C#؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "0"
+        },
+        {
+          "id": "b",
+          "text": "1"
+        },
+        {
+          "id": "c",
+          "text": "-1"
+        },
+        {
+          "id": "d",
+          "text": "حسب حجم المصفوفة"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "فهرسة المصفوفات في C# تبدأ من الصفر."
+    },
+    {
+      "id": "q3",
+      "type": "true_false",
+      "prompt": "يمكن أن يتغير حجم List<T> بعد إنشائه.",
+      "correctAnswer": true,
+      "explanation": "List<T> مجموعة ديناميكية يمكن إضافة عناصر إليها أو حذفها."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "prompt": "أي مجموعة تخزّن أزواج مفتاح/قيمة؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "List<T>"
+        },
+        {
+          "id": "b",
+          "text": "Dictionary<TKey, TValue>"
+        },
+        {
+          "id": "c",
+          "text": "Queue<T>"
+        },
+        {
+          "id": "d",
+          "text": "Stack<T>"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Dictionary<TKey, TValue> تخزّن قيمًا مرتبطة بمفاتيح فريدة."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "prompt": "ما قيمة new int[4].Length؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "3"
+        },
+        {
+          "id": "b",
+          "text": "4"
+        },
+        {
+          "id": "c",
+          "text": "5"
+        },
+        {
+          "id": "d",
+          "text": "0"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "الطول هو عدد العناصر، وهو 4."
+    }
+  ]
+}

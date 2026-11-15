@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "title": "أساسيات C#: LINQ",
+  "description": "Where وSelect وSum والفرق بين First وFirstOrDefault.",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "prompt": "أي namespace يوفر استعلامات LINQ الأساسية؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "System.Linq"
+        },
+        {
+          "id": "b",
+          "text": "System.Data"
+        },
+        {
+          "id": "c",
+          "text": "System.Text"
+        },
+        {
+          "id": "d",
+          "text": "System.IO"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "System.Linq يحتوي على امتدادات LINQ مثل Where وSelect."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "prompt": "أي دالة ترجع العناصر التي تحقق شرطًا؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "Where"
+        },
+        {
+          "id": "b",
+          "text": "Select"
+        },
+        {
+          "id": "c",
+          "text": "OrderBy"
+        },
+        {
+          "id": "d",
+          "text": "GroupBy"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Where تصفي العناصر حسب شرط."
+    },
+    {
+      "id": "q3",
+      "type": "true_false",
+      "prompt": "تستخدم Select لتحويل كل عنصر إلى شكل جديد.",
+      "correctAnswer": true,
+      "explanation": "Select هي عملية projection تحوّل كل عنصر إلى قيمة جديدة."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "prompt": "ما نتيجة new[] { 1, 2, 3 }.Sum()؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "3"
+        },
+        {
+          "id": "b",
+          "text": "6"
+        },
+        {
+          "id": "c",
+          "text": "123"
+        },
+        {
+          "id": "d",
+          "text": "خطأ ترجمة"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Sum تجمع العناصر: 1 + 2 + 3 = 6."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "prompt": "ما الفرق بين First() وFirstOrDefault()؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "لا فرق"
+        },
+        {
+          "id": "b",
+          "text": "FirstOrDefault ترجع القيمة الافتراضية بدل رمي استثناء عند عدم وجود عنصر"
+        },
+        {
+          "id": "c",
+          "text": "First ترجع null دائمًا"
+        },
+        {
+          "id": "d",
+          "text": "FirstOrDefault تعمل فقط مع الأرقام"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "First ترمي استثناء إذا كانت المجموعة فارغة، بينما FirstOrDefault ترجع default."
+    }
+  ]
+}

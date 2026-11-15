@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "title": "أساسيات C#: التحكم في التدفق",
+  "description": "if وswitch والحلقات وbreak.",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "prompt": "أي جملة تُستخدم لتنفيذ كتلة عددًا معروفًا من المرات؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "if"
+        },
+        {
+          "id": "b",
+          "text": "for"
+        },
+        {
+          "id": "c",
+          "text": "switch"
+        },
+        {
+          "id": "d",
+          "text": "try"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "حلقة for مناسبة عندما تعرف عدد التكرارات مسبقًا."
+    },
+    {
+      "id": "q2",
+      "type": "true_false",
+      "prompt": "في C#، لا يُسمح بالمرور التلقائي (fall-through) بين حالات switch غير الفارغة.",
+      "correctAnswer": true,
+      "explanation": "كل حالة غير فارغة يجب أن تنتهي بـ break أو return أو goto، وإلا فلن تُترجم."
+    },
+    {
+      "id": "q3",
+      "type": "true_false",
+      "prompt": "حلقة while قد لا تنفّذ جسمها ولو مرة واحدة.",
+      "correctAnswer": true,
+      "explanation": "إذا كان الشرط false من البداية، فلن يُنفّذ جسم الحلقة."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "prompt": "أي عبارة تخرج من الحلقة فورًا؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "continue"
+        },
+        {
+          "id": "b",
+          "text": "break"
+        },
+        {
+          "id": "c",
+          "text": "return"
+        },
+        {
+          "id": "d",
+          "text": "yield"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "break تُنهي الحلقة الحالية وتنتقل إلى ما بعدها."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "prompt": "كم مرة ينفّذ الجسم في: do { ... } while (false);؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "صفر"
+        },
+        {
+          "id": "b",
+          "text": "مرة واحدة"
+        },
+        {
+          "id": "c",
+          "text": "مرتان"
+        },
+        {
+          "id": "d",
+          "text": "حلقة لا نهائية"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "حلقة do-while تنفّذ الجسم مرة واحدة على الأقل قبل فحص الشرط."
+    }
+  ]
+}

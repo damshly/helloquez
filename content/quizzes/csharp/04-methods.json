@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "title": "أساسيات C#: الدوال والمعاملات",
+  "description": "تعريف الدوال، ref وout وparams، والقيم المرجعة.",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "prompt": "ما نوع القيمة التي ترجعها دالة void؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "int"
+        },
+        {
+          "id": "b",
+          "text": "null"
+        },
+        {
+          "id": "c",
+          "text": "لا ترجع قيمة"
+        },
+        {
+          "id": "d",
+          "text": "bool"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "void تعني أن الدالة لا ترجع قيمة."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "prompt": "أي كلمة تسمح للدالة بقراءة المتغير وتعديله في نفس مكانه؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "ref"
+        },
+        {
+          "id": "b",
+          "text": "out"
+        },
+        {
+          "id": "c",
+          "text": "params"
+        },
+        {
+          "id": "d",
+          "text": "in"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "ref تمرر المتغير بالمرجع مع إمكانية قراءته وتعديله."
+    },
+    {
+      "id": "q3",
+      "type": "true_false",
+      "prompt": "يمكن أن تحتوي الدالة على أكثر من عبارة return.",
+      "correctAnswer": true,
+      "explanation": "يمكن أن يكون للدالة عدة مخارج return في مسارات مختلفة."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "prompt": "ماذا تسمح كلمة params في توقيع الدالة؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "تمرير عدد متغير من المعاملات من نفس النوع"
+        },
+        {
+          "id": "b",
+          "text": "تمرير معامل واحد فقط"
+        },
+        {
+          "id": "c",
+          "text": "منع تعديل المعامل"
+        },
+        {
+          "id": "d",
+          "text": "تحويل النوع تلقائيًا"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "params تسمح بتمرير صفر أو أكثر من القيم من نفس النوع كمعاملات."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "prompt": "ما الشرط الإضافي الذي يفرضه out على المعامل؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "يجب تهيئته قبل الاستدعاء"
+        },
+        {
+          "id": "b",
+          "text": "يجب إسناد قيمة له داخل الدالة قبل الخروج"
+        },
+        {
+          "id": "c",
+          "text": "لا يمكن استخدامه مع الأنواع القيمية"
+        },
+        {
+          "id": "d",
+          "text": "يجب أن يكون static"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "out لا يتطلب تهيئة مسبقة، لكن الدالة يجب أن تُسند له قيمة قبل أن تنتهي."
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "title": "أساسيات C#: النصوص والتنسيق",
+  "description": "string وinterpolation والدوال الشائعة.",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "prompt": "أي نوع يمثل سلسلة نصية؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "string"
+        },
+        {
+          "id": "b",
+          "text": "char"
+        },
+        {
+          "id": "c",
+          "text": "text"
+        },
+        {
+          "id": "d",
+          "text": "StringArray"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "string هي نوع النصوص في C#."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "prompt": "أي صيغة تُدرج متغير name داخل نص بطريقة interpolation؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "\"Hello {name}\""
+        },
+        {
+          "id": "b",
+          "text": "$\"Hello {name}\""
+        },
+        {
+          "id": "c",
+          "text": "@\"Hello {name}\""
+        },
+        {
+          "id": "d",
+          "text": "\"Hello \" + {name}"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "علامة $ قبل النص تفعّل string interpolation."
+    },
+    {
+      "id": "q3",
+      "type": "true_false",
+      "prompt": "النص string غير قابل للتغيير (immutable)؛ كل تعديل ينشئ نصًا جديدًا.",
+      "correctAnswer": true,
+      "explanation": "عمليات النص ترجع نصوصًا جديدة بدل تعديل النص الأصلي."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "prompt": "أي دالة تزيل المسافات من بداية النص ونهايته؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trim()"
+        },
+        {
+          "id": "b",
+          "text": "Replace()"
+        },
+        {
+          "id": "c",
+          "text": "Split()"
+        },
+        {
+          "id": "d",
+          "text": "ToUpper()"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Trim() تزيل المسافات الزائدة من الطرفين."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "prompt": "ما نتيجة \"C#\" + 10؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "\"C#10\""
+        },
+        {
+          "id": "b",
+          "text": "\"C# 10\""
+        },
+        {
+          "id": "c",
+          "text": "خطأ ترجمة"
+        },
+        {
+          "id": "d",
+          "text": "\"10C#\""
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "عند جمع نص وعدد، يُحوّل العدد إلى نص وتُدمج القيمتان."
+    }
+  ]
+}

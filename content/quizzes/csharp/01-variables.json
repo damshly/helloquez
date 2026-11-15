@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "title": "أساسيات C#: المتغيرات والأنواع",
+  "description": "الأنواع الأساسية، var، الثوابت، والقيم الافتراضية.",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "prompt": "أي نوع بيانات يخزّن عددًا صحيحًا في C#؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "int"
+        },
+        {
+          "id": "b",
+          "text": "string"
+        },
+        {
+          "id": "c",
+          "text": "bool"
+        },
+        {
+          "id": "d",
+          "text": "decimal"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "النوع int يخزّن أعدادًا صحيحة مثل 42 و-7."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "prompt": "ما نوع المتغير x في: var x = 3.14;؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "int"
+        },
+        {
+          "id": "b",
+          "text": "float"
+        },
+        {
+          "id": "c",
+          "text": "double"
+        },
+        {
+          "id": "d",
+          "text": "decimal"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "العدد العشري المكتوب بدون لاحقة يكون من النوع double افتراضيًا."
+    },
+    {
+      "id": "q3",
+      "type": "true_false",
+      "prompt": "النوع string في C# هو نوع مرجعي (reference type).",
+      "correctAnswer": true,
+      "explanation": "string نوع مرجعي، رغم أن سلوكه يشبه الأنواع القيمية في بعض الاستخدامات."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "prompt": "أي عبارة تعرّف ثابتًا لا يمكن تغيير قيمته بعد التهيئة؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "int Max = 10;"
+        },
+        {
+          "id": "b",
+          "text": "const int Max = 10;"
+        },
+        {
+          "id": "c",
+          "text": "var Max = 10;"
+        },
+        {
+          "id": "d",
+          "text": "static int Max = 10;"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "const تعرّف قيمة ثابتة تُحدد وقت الترجمة ولا يمكن تغييرها."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "prompt": "ما القيمة الافتراضية لمتغير من النوع bool؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "true"
+        },
+        {
+          "id": "b",
+          "text": "false"
+        },
+        {
+          "id": "c",
+          "text": "null"
+        },
+        {
+          "id": "d",
+          "text": "0"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "القيمة الافتراضية للنوع bool هي false."
+    }
+  ]
+}

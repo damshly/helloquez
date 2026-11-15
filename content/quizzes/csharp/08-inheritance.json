@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "title": "أساسيات C#: الوراثة والواجهات",
+  "description": "الوراثة والواجهات وoverride وsealed.",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "prompt": "أي رمز يستخدم للوراثة في C#؟",
+      "options": [
+        {
+          "id": "a",
+          "text": ":"
+        },
+        {
+          "id": "b",
+          "text": "extends"
+        },
+        {
+          "id": "c",
+          "text": "inherits"
+        },
+        {
+          "id": "d",
+          "text": "implements"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "تكتب الوراثة هكذا: class Dog : Animal."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "prompt": "كم كلاس يمكن أن يرث كلاسًا واحدًا مباشرة في C#؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "واحد"
+        },
+        {
+          "id": "b",
+          "text": "اثنان"
+        },
+        {
+          "id": "c",
+          "text": "ثلاثة"
+        },
+        {
+          "id": "d",
+          "text": "عدد غير محدود"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "C# تدعم الوراثة المفردة بين الكلاسات، ويمكن تطبيق عدة interfaces."
+    },
+    {
+      "id": "q3",
+      "type": "true_false",
+      "prompt": "يمكن للكلاس أن يطبّق أكثر من interface.",
+      "correctAnswer": true,
+      "explanation": "يمكن تطبيق عدة interfaces في نفس الكلاس."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "prompt": "أي كلمة تمنع تجاوز دالة تم تجاوزها مسبقًا في كلاس مشتق؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "sealed"
+        },
+        {
+          "id": "b",
+          "text": "static"
+        },
+        {
+          "id": "c",
+          "text": "abstract"
+        },
+        {
+          "id": "d",
+          "text": "virtual"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "sealed override تمنع أي تجاوز إضافي للدالة في الكلاسات المشتقة."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "prompt": "أي كلمة تستخدم لتجاوز دالة virtual في كلاس مشتق؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "override"
+        },
+        {
+          "id": "b",
+          "text": "new"
+        },
+        {
+          "id": "c",
+          "text": "sealed"
+        },
+        {
+          "id": "d",
+          "text": "base"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "override تكتبها في الكلاس المشتق لتجاوز الدالة الافتراضية."
+    }
+  ]
+}

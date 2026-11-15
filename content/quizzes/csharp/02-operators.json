@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "title": "أساسيات C#: العمليات والتعبيرات",
+  "description": "الحساب، باقي القسمة، والأسبقية والعوامل المنطقية.",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "prompt": "ما نتيجة 7 / 2 عندما يكون كلا المعاملين من النوع int؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "3"
+        },
+        {
+          "id": "b",
+          "text": "3.5"
+        },
+        {
+          "id": "c",
+          "text": "4"
+        },
+        {
+          "id": "d",
+          "text": "2"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "قسمة الأعداد الصحيحة في C# تحذف الجزء العشري، فتكون النتيجة 3."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "prompt": "ما نتيجة 7 % 3؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "1"
+        },
+        {
+          "id": "b",
+          "text": "2"
+        },
+        {
+          "id": "c",
+          "text": "3"
+        },
+        {
+          "id": "d",
+          "text": "0"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "العامل % يعطي باقي القسمة: 7 ÷ 3 = 2 والباقي 1."
+    },
+    {
+      "id": "q3",
+      "type": "true_false",
+      "prompt": "العامل && يقيّم المعامل الثاني فقط إذا كان الأول true.",
+      "correctAnswer": true,
+      "explanation": "هذا هو التقييم القصير (short-circuit): إذا كان الأول false فلا حاجة لتقييم الثاني."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "prompt": "أي عامل يزيد قيمة المتغير بمقدار 1؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "++"
+        },
+        {
+          "id": "b",
+          "text": "--"
+        },
+        {
+          "id": "c",
+          "text": "+= 2"
+        },
+        {
+          "id": "d",
+          "text": "!"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "العامل ++ يزيد القيمة بمقدار واحد."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "prompt": "ما نتيجة true || false && false مع أسبقية &&؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "true"
+        },
+        {
+          "id": "b",
+          "text": "false"
+        },
+        {
+          "id": "c",
+          "text": "خطأ ترجمة"
+        },
+        {
+          "id": "d",
+          "text": "null"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "تُقيّم && أولًا: false && false = false، ثم true || false = true."
+    }
+  ]
+}

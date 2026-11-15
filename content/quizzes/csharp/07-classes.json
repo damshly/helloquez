@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "title": "أساسيات C#: الكلاسات والكائنات",
+  "description": "الحقول والخصائص والـ constructors ومعدلات الوصول.",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "prompt": "ما الذي يخزّن حالة الكائن عادة؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "الحقول والخصائص"
+        },
+        {
+          "id": "b",
+          "text": "مساحات الأسماء"
+        },
+        {
+          "id": "c",
+          "text": "المعاملات"
+        },
+        {
+          "id": "d",
+          "text": "الاستثناءات"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "الحقول والخصائص تحمل بيانات الكائن وحالته."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "prompt": "ما اسم الدالة التي تُنفّذ عند إنشاء كائن جديد؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "constructor"
+        },
+        {
+          "id": "b",
+          "text": "destructor"
+        },
+        {
+          "id": "c",
+          "text": "initializer"
+        },
+        {
+          "id": "d",
+          "text": "factory"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "الـ constructor يهيئ الكائن عند إنشائه."
+    },
+    {
+      "id": "q3",
+      "type": "true_false",
+      "prompt": "يمكن أن يحتوي الكلاس على أكثر من constructor بمعاملات مختلفة.",
+      "correctAnswer": true,
+      "explanation": "تعدد الـ constructors (overloading) مسموح بمعاملات مختلفة."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "prompt": "أي معدل وصول يجعل العضو متاحًا داخل الكلاس فقط؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "public"
+        },
+        {
+          "id": "b",
+          "text": "private"
+        },
+        {
+          "id": "c",
+          "text": "protected"
+        },
+        {
+          "id": "d",
+          "text": "internal"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "private يقصر الوصول على الكلاس نفسه."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "prompt": "ما الفرق الأساسي بين class وstruct؟",
+      "options": [
+        {
+          "id": "a",
+          "text": "class نوع مرجعي وstruct نوع قيمة"
+        },
+        {
+          "id": "b",
+          "text": "struct نوع مرجعي وclass نوع قيمة"
+        },
+        {
+          "id": "c",
+          "text": "لا فرق بينهما"
+        },
+        {
+          "id": "d",
+          "text": "struct لا يمكن أن يحتوي دوال"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "class يُمرر بالمرجع، بينما struct نوع قيمة."
+    }
+  ]
+}
