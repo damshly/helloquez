@@ -62,3 +62,15 @@ export function formatRelative(value: string | number, locale: Locale): string {
   if (days < 7) return locale === "ar" ? `قبل ${days} يوم` : `${days} day${days === 1 ? "" : "s"} ago`;
   return formatDate(timestamp, locale);
 }
+
+const ARABIC_OPTION_KEYS = ["أ", "ب", "ج", "د", "هـ", "و", "ز", "ح"];
+
+export function optionLabel(index: number, locale: Locale): string {
+  if (locale === "ar") return ARABIC_OPTION_KEYS[index] ?? formatNumber(index + 1, locale);
+  return String.fromCharCode(65 + index);
+}
+
+export function booleanLabel(value: boolean, locale: Locale): string {
+  if (locale === "ar") return value ? "ص" : "خ";
+  return value ? "T" : "F";
+}

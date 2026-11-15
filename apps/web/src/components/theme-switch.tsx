@@ -7,15 +7,15 @@ type Theme = "light" | "system" | "dark";
 
 const ORDER: Theme[] = ["light", "system", "dark"];
 
-function label(theme: Theme) {
-  if (theme === "light") return "Light";
-  if (theme === "dark") return "Dark";
-  return "Auto";
-}
-
 export function ThemeSwitch({ compact = false }: { compact?: boolean }) {
   const { t } = useI18n();
   const [theme, setTheme] = useState<Theme>("system");
+
+  function label(value: Theme) {
+    if (value === "light") return t("theme.light");
+    if (value === "dark") return t("theme.dark");
+    return t("theme.auto");
+  }
 
   useEffect(() => {
     const stored = localStorage.getItem("helloquez-theme");
@@ -39,7 +39,7 @@ export function ThemeSwitch({ compact = false }: { compact?: boolean }) {
       type="button"
       className={compact ? "btn btn-secondary btn-sm" : "lang-button"}
       onClick={() => apply(ORDER[(ORDER.indexOf(theme) + 1) % ORDER.length] as Theme)}
-      aria-label={t("nav.languageLabel")}
+      aria-label={t("theme.label")}
       title={label(theme)}
       style={compact ? undefined : { width: "auto" }}
     >

@@ -2,210 +2,258 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { User } from "@/lib/api-types";
+import { formatNumber } from "@/lib/i18n";
 import { useI18n } from "./i18n-provider";
 import { ThemeSwitch } from "./theme-switch";
 import { LocaleSwitch } from "./locale-switch";
+import { BrandMark } from "./brand-mark";
 import {
   ChartIcon,
   CloseIcon,
-  CompassIcon,
+  FlameIcon,
   ImportIcon,
   LibraryIcon,
-  MenuIcon,
   PenIcon,
+  SparkIcon,
   UserIcon,
+  CompassIcon,
 } from "./icons";
 
 const NAV = [
-  { href: "/dashboard", key: "nav.dashboard", index: "01", Icon: CompassIcon },
-  { href: "/library", key: "nav.library", index: "02", Icon: LibraryIcon },
-  { href: "/import", key: "nav.import", index: "03", Icon: ImportIcon },
-  { href: "/design", key: "nav.design", index: "04", Icon: PenIcon },
-  { href: "/stats", key: "nav.stats", index: "05", Icon: ChartIcon },
+  { href: "/dashboard", key: "nav.dashboard", Icon: CompassIcon },
+  { href: "/library", key: "nav.library", Icon: LibraryIcon },
+  { href: "/stats", key: "nav.stats", Icon: ChartIcon },
+  { href: "/import", key: "nav.import", Icon: ImportIcon },
+  { href: "/design", key: "nav.design", Icon: PenIcon },
 ] as const;
 
-function Brand() {
-  const { t } = useI18n();
-  return (
-    <Link href="/dashboard" className="brand">
-      <span className="brand-mark">Q</span>
-      <span>
-        <span className="brand-name">HelloQuez</span>
-        <span className="brand-tagline">{t("brand.tagline")}</span>
-      </span>
-    </Link>
-  );
+const TABS = [
+  { href: "/dashboard", key: "nav.home", Icon: CompassIcon },
+  { href: "/library", key: "nav.library", Icon: LibraryIcon },
+  { href: "/stats", key: "nav.stats", Icon: ChartIcon },
+  { href: "/account", key: "nav.account", Icon: UserIcon },
+] as const;
+
+function avatarLetter(user: User, guest: string) {
+  const name = user.is_guest ? guest : user.display_name || user.email || "U";
+  return name.slice(0, 1).toUpperCase();
 }
 
-function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+export function AppShell({
+  user,
+  progress,
+  children,
+}: {
+  user: User;
+  progress: { xp: number; streak: number };
+  children: ReactNode;
+}) {
   const pathname = usePathname();
-  const { t } = useI18n();
-  return (
-    <nav className="nav" aria-label="Primary">
-      {NAV.map((item) => {
-        const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-        const Icon = item.Icon;
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            className={`nav-link${active ? " active" : ""}`}
-            aria-current={active ? "page" : undefined}
-            onClick={onNavigate}
-          >
-            <span className="nav-index">{item.index}</span>
-            <Icon className="nav-icon" />
-            <span>{t(item.key)}</span>
-          </Link>
-        );
-      })}
-    </nav>
-  );
-}
-
-function UserChip({ user }: { user: User }) {
-  const { t } = useI18n();
-  const name = user.is_guest ? t("nav.guest") : user.display_name || user.email || t("nav.member");
-  const initial = (user.is_guest ? "G" : name.slice(0, 1)).toUpperCase();
-  return (
-    <div className="user-chip">
-      <span className="user-avatar">{initial}</span>
-      <span>
-        <span className="user-name">{name}</span>
-        <span className="user-kind">{user.is_guest ? t("nav.guest") : t("nav.member")}</span>
-      </span>
-    </div>
-  );
-}
-
-function LanguageButton() {
-  const { locale, setLocale, t } = useI18n();
-  return (
-    <button
-      type="button"
-      className="lang-button"
-      onClick={() => setLocale(locale === "en" ? "ar" : "en")}
-      aria-label={t("nav.languageLabel")}
-    >
-      <span>{locale === "en" ? t("nav.language") : "English"}</span>
-      <span aria-hidden="true">↔</span>
-    </button>
-  );
-}
-
-export function AppShell({ user, children }: { user: User; children: ReactNode }) {
-  const pathname = usePathname();
-  const [open, setOpen] = useState(false);
-  const { t } = useI18n();
+  const [createOpen, setCreateOpen] = useState(false);
+  const createDialogRef = useRef<HTMLDialogElement>(null);
+  const { t, locale } = useI18n();
+  const isFocus = pathname.startsWith("/play/");
 
   useEffect(() => {
-    setOpen(false);
+    setCreateOpen(false);
   }, [pathname]);
 
   useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
-  }, [open]);
+    const dialog = createDialogRef.current;
+    if (!dialog) return;
+    if (createOpen && !dialog.open) dialog.showModal();
+    if (!createOpen && dialog.open) dialog.close();
+  }, [createOpen]);
+
+  if (isFocus) {
+    return <main className="focus-main">{children}</main>;
+  }
+
+  const current =
+    NAV.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`)) ??
+    (pathname.startsWith("/account")
+      ? { key: "nav.account" as const }
+      : pathname.startsWith("/results")
+        ? { key: "nav.results" as const }
+        : null);
+  const name = user.is_guest ? t("nav.guest") : user.display_name || user.email || t("nav.member");
 
   return (
     <div className="shell">
-      <aside className="sidebar">
-        <Brand />
-        <div className="sidebar-profile">
-          <Link href="/account" className="sidebar-profile-link">
-            <span className="user-avatar" style={{ width: "2.6rem", height: "2.6rem", fontSize: "1.15rem" }}>
-              {user.is_guest ? "G" : (user.display_name || user.email || "U").slice(0, 1).toUpperCase()}
-            </span>
-            <span className="sidebar-profile-text">
-              <span className="user-name" style={{ maxWidth: "11rem" }}>
-                {user.is_guest ? t("nav.guest") : user.display_name || user.email || t("nav.member")}
-              </span>
-              <span className="user-kind">
-                {user.is_guest ? t("nav.guest") : user.email || t("nav.member")}
-              </span>
+      <a href="#main" className="skip-link">
+        {t("common.skip")}
+      </a>
+
+      <aside className="rail" aria-label={t("nav.open")}>
+        <Link href="/dashboard" className="rail-logo" aria-label="HelloQuez">
+          <span className="rail-logo-mark">
+            <BrandMark size={25} />
+          </span>
+          <span className="rail-logo-name">HelloQuez</span>
+        </Link>
+
+        <nav className="rail-nav" aria-label={t("nav.open")}>
+          <p className="rail-group-label">{t("shell.learn")}</p>
+          {NAV.map((item) => {
+            const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+            const Icon = item.Icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`rail-link${active ? " active" : ""}`}
+                aria-current={active ? "page" : undefined}
+              >
+                <Icon />
+                <span>{t(item.key)}</span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        <button type="button" className="rail-create" onClick={() => setCreateOpen(true)} aria-expanded={createOpen}>
+          <span className="rail-create-plus" aria-hidden="true">+</span>
+          <span>{t("shell.create")}</span>
+        </button>
+
+        <div className="rail-bottom">
+          <div className="rail-goal">
+            <span className="rail-goal-icon"><FlameIcon /></span>
+            <div>
+              <strong>{formatNumber(progress.streak, locale)}</strong>
+              <span>{t("shell.streak")}</span>
+            </div>
+            <span className="rail-goal-xp">{formatNumber(progress.xp, locale)} XP</span>
+          </div>
+          <Link href="/account" className="rail-user">
+            <span className="user-avatar">{avatarLetter(user, t("nav.guest"))}</span>
+            <span className="rail-user-text">
+              <strong>{name}</strong>
+              <small>{user.is_guest ? t("nav.guestKind") : t("nav.member")}</small>
             </span>
           </Link>
         </div>
-        <NavLinks />
-        <div className="sidebar-footer">
-          <div className="row" style={{ justifyContent: "space-between" }}>
-            <LanguageButton />
-            <ThemeSwitch />
-          </div>
-        </div>
       </aside>
 
-      <header className="mobile-bar">
-        <Brand />
-        <div className="row">
+      <header className="topbar">
+        <div className="topbar-mobile-brand">
+          <span className="topbar-mobile-mark"><BrandMark size={21} /></span>
+          <span>HelloQuez</span>
+        </div>
+        <span className="topbar-section">{current ? t(current.key) : "HelloQuez"}</span>
+        <div className="topbar-stats">
+          <span className="stat-pill stat-pill-streak" title={t("stats.streak")}>
+            <FlameIcon />
+            <strong>{formatNumber(progress.streak, locale)}</strong>
+            <span>{t("shell.streak")}</span>
+          </span>
+          <span className="stat-pill stat-pill-xp" title={t("stats.totalXp")}>
+            <SparkIcon />
+            <strong>{formatNumber(progress.xp, locale)}</strong>
+            <span>{t("common.xp")}</span>
+          </span>
+        </div>
+        <div className="topbar-tools">
           <LocaleSwitch compact />
           <ThemeSwitch compact />
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => setOpen(true)}
-            aria-label={t("nav.open")}
-            aria-expanded={open}
-          >
-            <MenuIcon />
-          </button>
+          <Link href="/account" className="topbar-profile" aria-label={t("nav.account")}>
+            <span className="user-avatar">{avatarLetter(user, t("nav.guest"))}</span>
+          </Link>
         </div>
       </header>
 
-      {open ? (
-        <div className="mobile-drawer" role="dialog" aria-modal="true">
-          <button
-            type="button"
-            aria-label={t("nav.close")}
-            onClick={() => setOpen(false)}
-            style={{ position: "absolute", inset: 0, background: "transparent", border: 0 }}
-          />
-          <div className="mobile-panel">
-            <div className="spread">
-              <Brand />
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                onClick={() => setOpen(false)}
-                aria-label={t("nav.close")}
-              >
-                <CloseIcon />
-              </button>
-            </div>
-            <div className="divider" />
-            <Link href="/account" className="sidebar-profile-link" onClick={() => setOpen(false)}>
-              <span className="user-avatar" style={{ width: "2.4rem", height: "2.4rem" }}>
-                {user.is_guest ? "G" : (user.display_name || user.email || "U").slice(0, 1).toUpperCase()}
-              </span>
-              <span className="sidebar-profile-text">
-                <span className="user-name">
-                  {user.is_guest ? t("nav.guest") : user.display_name || user.email || t("nav.member")}
-                </span>
-                <span className="user-kind">
-                  {user.is_guest ? t("nav.guest") : user.email || t("nav.member")}
-                </span>
-              </span>
-            </Link>
-            <div className="divider" />
-            <NavLinks onNavigate={() => setOpen(false)} />
-            <div className="sidebar-footer" />
-          </div>
+      <main className="main" id="main">
+        <div className="main-inner" key={pathname}>
+          {children}
         </div>
-      ) : null}
-
-      <main className="main">
-        <div className="main-inner">{children}</div>
       </main>
+
+      <nav className="bottom-tabs" aria-label={t("nav.open")}>
+        {TABS.slice(0, 2).map((item) => {
+          const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+          const Icon = item.Icon;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`bottom-tab${active ? " active" : ""}`}
+              aria-current={active ? "page" : undefined}
+              aria-label={t(item.key)}
+            >
+              <Icon />
+              <span>{t(item.key)}</span>
+            </Link>
+          );
+        })}
+        <button
+          type="button"
+          className="tab-fab"
+          onClick={() => setCreateOpen(true)}
+          aria-label={t("shell.create")}
+          aria-expanded={createOpen}
+        >
+          +
+        </button>
+        {TABS.slice(2).map((item) => {
+          const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+          const Icon = item.Icon;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`bottom-tab${active ? " active" : ""}`}
+              aria-current={active ? "page" : undefined}
+              aria-label={t(item.key)}
+            >
+              <Icon />
+              <span>{t(item.key)}</span>
+            </Link>
+          );
+        })}
+      </nav>
+
+      <dialog
+        ref={createDialogRef}
+        className="create-sheet"
+        aria-labelledby="create-title"
+        onClose={() => setCreateOpen(false)}
+        onClick={(event) => {
+          if (event.target === createDialogRef.current) setCreateOpen(false);
+        }}
+      >
+        <div className="create-panel">
+          <div className="create-head">
+            <div>
+              <p className="eyebrow">{t("shell.create")}</p>
+              <h2 id="create-title">{t("shell.createTitle")}</h2>
+            </div>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm icon-button"
+              onClick={() => setCreateOpen(false)}
+              aria-label={t("nav.close")}
+            >
+              <CloseIcon />
+            </button>
+          </div>
+          <Link href="/import" className="create-option">
+            <span className="create-option-icon"><ImportIcon /></span>
+            <span>
+              <strong>{t("shell.importQuiz")}</strong>
+              <small>{t("shell.importHint")}</small>
+            </span>
+          </Link>
+          <Link href="/design" className="create-option">
+            <span className="create-option-icon"><PenIcon /></span>
+            <span>
+              <strong>{t("shell.designQuiz")}</strong>
+              <small>{t("shell.designHint")}</small>
+            </span>
+          </Link>
+        </div>
+      </dialog>
     </div>
   );
 }
