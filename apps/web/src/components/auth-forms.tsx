@@ -39,16 +39,19 @@ export function SignInForm() {
 
   return (
     <>
-      <p className="eyebrow">{t("landing.eyebrow")}</p>
-      <h1 className="display">{t("auth.signin.title")}</h1>
-      <p className="lede">{t("auth.signin.description")}</p>
-      <form onSubmit={submit}>
+      <div className="auth-form-head">
+        <p className="eyebrow">{t("auth.kicker")}</p>
+        <h1>{t("auth.signin.title")}</h1>
+        <p className="lede">{t("auth.signin.description")}</p>
+      </div>
+      <form className="auth-form" onSubmit={submit}>
         <div className="field">
           <label className="label" htmlFor="email">{t("auth.email")}</label>
           <input
             id="email"
             className="input"
             type="email"
+            inputMode="email"
             autoComplete="email"
             required
             value={email}
@@ -77,7 +80,7 @@ export function SignInForm() {
         <Link href="/sign-up">{t("auth.createAccount")}</Link>
       </div>
       <div className="divider" />
-      <GuestButton />
+      <GuestButton className="btn btn-secondary btn-block" />
     </>
   );
 }
@@ -116,13 +119,15 @@ export function SignUpForm({ isGuest }: { isGuest: boolean }) {
 
   return (
     <>
-      <p className="eyebrow">{t("auth.signup.title")}</p>
-      <h1 className="display">{t("auth.signup.title")}</h1>
-      <p className="lede">{t("auth.signup.description")}</p>
-      {isGuest ? <p className="auth-upgrade">{t("auth.upgradeNote")}</p> : null}
-      <form onSubmit={submit}>
+      <div className="auth-form-head">
+        <p className="eyebrow">{t("auth.kicker")}</p>
+        <h1>{t("auth.signup.title")}</h1>
+        <p className="lede">{t("auth.signup.description")}</p>
+        {isGuest ? <p className="auth-upgrade">{t("auth.upgradeNote")}</p> : null}
+      </div>
+      <form className="auth-form" onSubmit={submit}>
         <div className="field">
-          <label className="label" htmlFor="display-name">{t("auth.displayName")}</label>
+          <label className="label" htmlFor="display-name">{t("auth.displayName")} <span className="optional">{t("common.optional")}</span></label>
           <input
             id="display-name"
             className="input"
@@ -138,18 +143,7 @@ export function SignUpForm({ isGuest }: { isGuest: boolean }) {
             id="email"
             className="input"
             type="email"
-            autoComplete="email"
-            required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-          />
-        </div>
-        <div className="field">
-          <label className="label" htmlFor="email">{t("auth.email")}</label>
-          <input
-            id="email"
-            className="input"
-            type="email"
+            inputMode="email"
             autoComplete="email"
             required
             value={email}
@@ -165,10 +159,11 @@ export function SignUpForm({ isGuest }: { isGuest: boolean }) {
             autoComplete="new-password"
             required
             minLength={8}
+            aria-describedby="password-hint"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
           />
-          <p className="help">{t("auth.passwordHint")}</p>
+          <p className="help" id="password-hint">{t("auth.passwordHint")}</p>
         </div>
         <FormError message={error} />
         <button className="btn btn-primary btn-block btn-lg" type="submit" disabled={busy}>
