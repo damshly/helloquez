@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { browserFetch, errorMessage } from "@/lib/api-client";
 import type { ImportIssue, ImportResult, ImportSummary } from "@/lib/api-types";
+import { formatNumber } from "@/lib/i18n";
 import { useI18n } from "./i18n-provider";
 import { AlertIcon, CheckIcon, ImportIcon } from "./icons";
 
@@ -12,7 +13,7 @@ type Mode = "paste" | "file";
 
 export function ImportWizard() {
   const router = useRouter();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const fileRef = useRef<HTMLInputElement>(null);
   const [mode, setMode] = useState<Mode>("paste");
   const [document, setDocument] = useState("");
@@ -28,6 +29,22 @@ export function ImportWizard() {
     setIssues(null);
     setResult(null);
     setError(null);
+  }
+
+  function switchMode(next: Mode, focus = false) {
+    setMode(next);
+    if (focus) {
+      window.requestAnimationFrame(() => {
+        window.document.getElementById(next === "paste" ? "import-paste-tab" : "import-file-tab")?.focus();
+      });
+    }
+  }
+
+  function onTabKey(event: KeyboardEvent<HTMLButtonElement>) {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const next: Mode = event.key === "Home" ? "paste" : event.key === "End" ? "file" : mode === "paste" ? "file" : "paste";
+    switchMode(next, true);
   }
 
   async function handleFile(file: File) {
@@ -98,16 +115,17 @@ export function ImportWizard() {
     <div className="import-grid">
       <section>
         <div className="tabs" role="tablist" aria-label={t("import.title")}>
-          <button type="button" role="tab" aria-selected={mode === "paste"} className={`tab${mode === "paste" ? " active" : ""}`} onClick={() => setMode("paste")}>
+          <button type="button" role="tab" id="import-paste-tab" aria-controls="import-paste-panel" aria-selected={mode === "paste"} tabIndex={mode === "paste" ? 0 : -1} className={`tab${mode === "paste" ? " active" : ""}`} onClick={() => switchMode("paste")} onKeyDown={onTabKey}>
             {t("import.paste")}
           </button>
-          <button type="button" role="tab" aria-selected={mode === "file"} className={`tab${mode === "file" ? " active" : ""}`} onClick={() => setMode("file")}>
+          <button type="button" role="tab" id="import-file-tab" aria-controls="import-file-panel" aria-selected={mode === "file"} tabIndex={mode === "file" ? 0 : -1} className={`tab${mode === "file" ? " active" : ""}`} onClick={() => switchMode("file")} onKeyDown={onTabKey}>
             {t("import.upload")}
           </button>
         </div>
 
         {mode === "file" ? (
-          <div className="panel">
+          <div className="panel import-file-panel" id="import-file-panel" role="tabpanel" aria-labelledby="import-file-tab">
+            <span className="file-drop-icon"><ImportIcon /></span>
             <label className="label" htmlFor="quiz-file">{t("import.upload")}</label>
             <input
               ref={fileRef}
@@ -120,23 +138,28 @@ export function ImportWizard() {
                 if (file) void handleFile(file);
               }}
             />
-            <p className="help">JSON · max 512 KB</p>
+            <p className="help">{t("import.fileLimit")}</p>
             {fileName ? <p className="success-text">{fileName}</p> : null}
             <button
               type="button"
               className="btn btn-secondary"
               style={{ marginBlockStart: "0.8rem" }}
-              onClick={() => setMode("paste")}
+              onClick={() => switchMode("paste", true)}
             >
               {t("import.paste")}
             </button>
           </div>
         ) : (
-          <>
-            <label className="label" htmlFor="quiz-document">{t("import.document")}</label>
+          <div id="import-paste-panel" role="tabpanel" aria-labelledby="import-paste-tab" className="code-editor">
+            <div className="code-editor-bar">
+              <span className="code-editor-dots"><i /><i /><i /></span>
+              <label className="label" htmlFor="quiz-document">{t("import.document")}</label>
+              <span className="code-editor-lang">JSON</span>
+            </div>
             <textarea
               id="quiz-document"
               className="textarea"
+              dir="ltr"
               rows={20}
               spellCheck={false}
               value={document}
@@ -146,15 +169,18 @@ export function ImportWizard() {
               }}
               placeholder={'{\n  "schemaVersion": 1,\n  "title": "My quiz",\n  "questions": [ ... ]\n}'}
             />
-            <div className="row" style={{ marginBlockStart: "0.7rem" }}>
-              <button type="button" className="btn btn-secondary" onClick={validate} disabled={busy || !document.trim()}>
-                <CheckIcon /> {t("import.check")}
-              </button>
-              <button type="button" className="btn btn-primary" onClick={() => runImport("create")} disabled={busy || !document.trim()}>
-                <ImportIcon /> {busy ? t("import.importing") : t("import.import")}
-              </button>
+            <div className="code-editor-foot">
+              <span>{t("import.chars", { count: formatNumber(document.length, locale) })}</span>
+              <div className="row">
+                <button type="button" className="btn btn-secondary" onClick={validate} disabled={busy || !document.trim()}>
+                  <CheckIcon /> {t("import.check")}
+                </button>
+                <button type="button" className="btn btn-primary" onClick={() => runImport("create")} disabled={busy || !document.trim()}>
+                  <ImportIcon /> {busy ? t("import.importing") : t("import.import")}
+                </button>
+              </div>
             </div>
-          </>
+          </div>
         )}
 
         {error ? (
@@ -165,7 +191,7 @@ export function ImportWizard() {
 
         {issues && issues.length > 0 ? (
           <div className="issue-list" role="alert">
-            <p className="small muted">{t("import.issueCount").replace("{count}", String(issues.length))}</p>
+            <p className="small muted">{t("import.issueCount", { count: formatNumber(issues.length, locale) })}</p>
             {issues.map((issue, index) => (
               <div className="issue" key={`${issue.path}-${issue.code}-${index}`}>
                 <code className="issue-path">{issue.path}</code>
@@ -183,11 +209,11 @@ export function ImportWizard() {
             <p className="eyebrow">{t("import.valid")}</p>
             <h2 className="preview-title">{t("import.summary")}</h2>
             <div className="preview-stats">
-              <span>{t("import.questions")}: {summary.question_count}</span>
-              <span>{t("import.multipleChoice")}: {summary.multiple_choice_count}</span>
-              <span>{t("import.trueFalse")}: {summary.true_false_count}</span>
-              <span>{t("import.options")}: {summary.option_count}</span>
-              <span>{t("import.explanations")}: {summary.questions_with_explanations}</span>
+              <span>{t("import.questions")}: {formatNumber(summary.question_count, locale)}</span>
+              <span>{t("import.multipleChoice")}: {formatNumber(summary.multiple_choice_count, locale)}</span>
+              <span>{t("import.trueFalse")}: {formatNumber(summary.true_false_count, locale)}</span>
+              <span>{t("import.options")}: {formatNumber(summary.option_count, locale)}</span>
+              <span>{t("import.explanations")}: {formatNumber(summary.questions_with_explanations, locale)}</span>
             </div>
             <button type="button" className="btn btn-primary btn-block" onClick={() => runImport("create")} disabled={busy}>
               <ImportIcon /> {busy ? t("import.importing") : t("import.import")}

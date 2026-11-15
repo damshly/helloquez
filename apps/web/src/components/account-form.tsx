@@ -52,19 +52,19 @@ export function AccountForm({ user }: { user: User }) {
   return (
     <form className="panel" onSubmit={save}>
       {user.is_guest ? <p className="eyebrow">{t("nav.guest")}</p> : <p className="eyebrow">{t("account.email")}: {user.email}</p>}
-      <div className="grid-3" style={{ gridTemplateColumns: "1fr 1fr 1fr", marginBlockStart: "0.9rem" }}>
-        <div className="field" style={{ margin: 0 }}>
+      <div className="grid-3 account-form-grid">
+        <div className="field">
           <label className="label" htmlFor="display-name">{t("account.displayName")}</label>
           <input id="display-name" className="input" value={displayName} onChange={(event) => setDisplayName(event.target.value)} />
         </div>
-        <div className="field" style={{ margin: 0 }}>
+        <div className="field">
           <label className="label" htmlFor="locale">{t("account.locale")}</label>
           <select id="locale" className="select" value={nextLocale} onChange={(event) => setNextLocale(event.target.value as "en" | "ar")}>
             <option value="en">English</option>
             <option value="ar">العربية</option>
           </select>
         </div>
-        <div className="field" style={{ margin: 0 }}>
+        <div className="field">
           <label className="label" htmlFor="timezone">{t("account.timezone")}</label>
           <input id="timezone" className="input" value={timezone} onChange={(event) => setTimezone(event.target.value)} />
           <p className="help">{t("account.timezoneHint")}</p>

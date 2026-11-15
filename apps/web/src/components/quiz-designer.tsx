@@ -1,9 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { ApiError, browserFetch, errorMessage } from "@/lib/api-client";
 import type { ImportIssue, ImportResult } from "@/lib/api-types";
+import { booleanLabel, formatNumber, optionLabel } from "@/lib/i18n";
 import { useI18n } from "./i18n-provider";
 import { CheckIcon, CloseIcon, ImportIcon, SparkIcon, TrashIcon } from "./icons";
 
@@ -34,9 +35,9 @@ interface Props {
   initial?: DraftQuiz;
 }
 
-function newQuestion(): DraftQuestion {
+function newQuestion(id = "q-1"): DraftQuestion {
   return {
-    id: `q-${Math.random().toString(36).slice(2, 9)}`,
+    id,
     type: "multiple_choice",
     prompt: "",
     explanation: "",
@@ -84,10 +85,11 @@ function nextOptionID(options: DraftOption[]): string {
 
 export function QuizDesigner({ mode, quizId, initial }: Props) {
   const router = useRouter();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [draft, setDraft] = useState<DraftQuiz>(
-    initial ?? { title: "", description: "", questions: [newQuestion()] },
+    initial ?? { title: "", description: "", questions: [newQuestion("q-1")] },
   );
+  const nextQuestionID = useRef((initial?.questions.length ?? 1) + 1);
   const [selected, setSelected] = useState(0);
   const [issues, setIssues] = useState<ImportIssue[] | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -115,7 +117,9 @@ export function QuizDesigner({ mode, quizId, initial }: Props) {
   }
 
   function addQuestion() {
-    setDraft((current) => ({ ...current, questions: [...current.questions, newQuestion()] }));
+    const question = newQuestion(`q-${nextQuestionID.current}`);
+    nextQuestionID.current += 1;
+    setDraft((current) => ({ ...current, questions: [...current.questions, question] }));
     setSelected(draft.questions.length);
   }
 
@@ -208,7 +212,7 @@ export function QuizDesigner({ mode, quizId, initial }: Props) {
     <div className="designer">
       <aside className="designer-side">
         <div className="spread">
-          <p className="eyebrow">{t("design.title")}</p>
+          <p className="eyebrow">{t("design.new")}</p>
           <button type="button" className="btn btn-primary btn-sm" onClick={addQuestion}>
             <SparkIcon /> {t("design.addQuestion")}
           </button>
@@ -216,8 +220,8 @@ export function QuizDesigner({ mode, quizId, initial }: Props) {
         <ol className="question-nav">
           {draft.questions.map((item, index) => (
             <li key={`${item.id}-${index}`}>
-              <button type="button" className={index === selected ? "active" : ""} onClick={() => setSelected(index)}>
-                <span className="q-index">{String(index + 1).padStart(2, "0")}</span>
+              <button type="button" className={index === selected ? "active" : ""} aria-pressed={index === selected} onClick={() => setSelected(index)}>
+                <span className="q-index">{formatNumber(index + 1, locale)}</span>
                 <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {item.prompt || t("design.prompt")}
                 </span>
@@ -229,8 +233,8 @@ export function QuizDesigner({ mode, quizId, initial }: Props) {
 
       <section>
         <div className="panel">
-          <div className="grid-3" style={{ gridTemplateColumns: "1.2fr 1fr" }}>
-            <div className="field" style={{ margin: 0 }}>
+          <div className="grid-3 designer-meta-grid">
+            <div className="field">
               <label className="label" htmlFor="quiz-title">{t("design.quizTitle")}</label>
               <input
                 id="quiz-title"
@@ -239,7 +243,7 @@ export function QuizDesigner({ mode, quizId, initial }: Props) {
                 onChange={(event) => updateDraft({ title: event.target.value })}
               />
             </div>
-            <div className="field" style={{ margin: 0 }}>
+            <div className="field">
               <label className="label" htmlFor="quiz-description">{t("design.quizDescription")}</label>
               <input
                 id="quiz-description"
@@ -254,7 +258,7 @@ export function QuizDesigner({ mode, quizId, initial }: Props) {
         {question ? (
           <div className="question-editor" style={{ marginBlockStart: "1rem" }}>
             <div className="question-editor-head">
-              <p className="eyebrow">{t("design.question").replace("{n}", String(selected + 1))}</p>
+              <p className="eyebrow">{t("design.question", { n: formatNumber(selected + 1, locale) })}</p>
               <div className="row">
                 <button type="button" className="btn btn-ghost btn-sm" onClick={() => moveQuestion(selected, -1)} disabled={selected === 0}>
                   {t("design.moveUp")}
@@ -305,7 +309,7 @@ export function QuizDesigner({ mode, quizId, initial }: Props) {
                 <span className="label">{t("design.options")}</span>
                 {question.options.map((option, index) => (
                   <div className="option-row" key={option.id}>
-                    <span className="option-key">{String.fromCharCode(65 + index)}</span>
+                    <span className="option-key">{optionLabel(index, locale)}</span>
                     <input
                       className="input"
                       value={option.text}
@@ -348,7 +352,7 @@ export function QuizDesigner({ mode, quizId, initial }: Props) {
                         checked={question.correctAnswer === value}
                         onChange={() => updateQuestion(selected, { correctAnswer: value })}
                       />
-                      <span className="option-key">{value ? "T" : "F"}</span>
+                      <span className="option-key">{booleanLabel(value, locale)}</span>
                       <span className="option-text">{value ? t("design.true") : t("design.false")}</span>
                     </label>
                   ))}
