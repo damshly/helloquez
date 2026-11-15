@@ -4,8 +4,10 @@ import { ApiError, serverFetch } from "@/lib/api";
 import type { QuizDetail, QuizSummary } from "@/lib/api-types";
 import { getLocale } from "@/lib/server-locale";
 import { getDictionary } from "@/lib/dictionary";
-import { formatPercent, formatRelative } from "@/lib/i18n";
+import { formatNumber, formatPercent, formatRelative } from "@/lib/i18n";
+import { isolateLtr } from "@/lib/bidi";
 import { DeleteQuizButton } from "@/components/delete-quiz-button";
+import { BrandMark } from "@/components/brand-mark";
 import { ArrowIcon, ImportIcon, PenIcon } from "@/components/icons";
 
 export const dynamic = "force-dynamic";
@@ -41,19 +43,23 @@ export default async function QuizDetailPage({ params }: { params: Promise<{ qui
 
   return (
     <>
-      <div className="row" style={{ marginBlockEnd: "1rem" }}>
-        <Link href="/library" className="btn btn-ghost btn-sm">← {t["quiz.back"]}</Link>
-      </div>
-      <header className="page-head">
-        <div>
-          <p className="eyebrow">
-            {detail.quiz.source === "system" ? t["quiz.system"] : detail.quiz.is_owner ? t["quiz.owner"] : t["nav.library"]}
-          </p>
-          <h1 className="display page-title">{detail.quiz.title}</h1>
-          <p className="page-lede">{detail.quiz.description || t["common.noData"]}</p>
+      <Link href="/library" className="back-link">
+        <span aria-hidden="true">←</span> {t["quiz.back"]}
+      </Link>
+
+      <header className="page-head quiz-head">
+        <div className="quiz-head-main">
+          <div className="quiz-head-mark"><BrandMark size={44} /></div>
+          <div>
+            <p className="eyebrow">
+              {detail.quiz.source === "system" ? t["quiz.system"] : detail.quiz.is_owner ? t["quiz.owner"] : t["nav.library"]}
+            </p>
+            <h1 className="page-title" dir="auto">{isolateLtr(detail.quiz.title)}</h1>
+            <p className="page-lede" dir="auto">{isolateLtr(detail.quiz.description || t["common.noData"])}</p>
+          </div>
         </div>
         <div className="page-actions">
-          <Link href={`/play/${detail.quiz.id}`} className="btn btn-primary">
+          <Link href={`/play/${detail.quiz.id}`} className="btn btn-primary btn-lg">
             {summary?.in_progress_attempt_id ? t["quiz.resume"] : t["quiz.start"]}
             <ArrowIcon />
           </Link>
@@ -66,60 +72,63 @@ export default async function QuizDetailPage({ params }: { params: Promise<{ qui
         </div>
       </header>
 
-      <section className="stat-grid" aria-label={t["stats.title"]} style={{ gridTemplateColumns: "repeat(4, 1fr)" }}>
-        <div className="stat">
-          <p className="stat-label">{t["stats.quizzes"]}</p>
-          <p className="stat-value">{detail.questions.length}</p>
-          <p className="stat-note">{t["common.questions"]}</p>
+      <section className="detail-stats" aria-label={t["stats.title"]}>
+        <div>
+          <span>{t["quiz.questions"]}</span>
+          <strong>{formatNumber(detail.questions.length, locale)}</strong>
+          <small>{t["common.questions"]}</small>
         </div>
-        <div className="stat">
-          <p className="stat-label">{t["stats.attempts"]}</p>
-          <p className="stat-value">{summary?.completed_attempts ?? 0}</p>
-          <p className="stat-note">{t["common.attempts"]}</p>
+        <div>
+          <span>{t["stats.attempts"]}</span>
+          <strong>{formatNumber(summary?.completed_attempts ?? 0, locale)}</strong>
+          <small>{t["common.attempts"]}</small>
         </div>
-        <div className="stat">
-          <p className="stat-label">{t["stats.best"]}</p>
-          <p className="stat-value">
+        <div>
+          <span>{t["stats.best"]}</span>
+          <strong>
             {summary?.best_accuracy !== null && summary?.best_accuracy !== undefined
               ? formatPercent(summary.best_accuracy, locale)
               : "—"}
-          </p>
-          <p className="stat-note">{t["stats.accuracy"]}</p>
+          </strong>
+          <small>{t["stats.accuracy"]}</small>
         </div>
-        <div className="stat">
-          <p className="stat-label">{t["stats.xpEarned"]}</p>
-          <p className="stat-value">{summary?.total_xp ?? 0}</p>
-          <p className="stat-note">{t["common.xp"]}</p>
+        <div className="is-xp">
+          <span>{t["stats.xpEarned"]}</span>
+          <strong>{formatNumber(summary?.total_xp ?? 0, locale)}</strong>
+          <small>{t["common.xp"]}</small>
         </div>
       </section>
 
       <section className="section">
         <div className="section-head">
-          <h2 className="section-title">{t["quiz.questions"]}</h2>
-          <span className="mono small muted">
+          <div>
+            <p className="eyebrow">{t["quiz.preview"]}</p>
+            <h2 className="section-title">{t["quiz.questions"]}</h2>
+          </div>
+          <span className="section-note">
             {summary && summary.completed_attempts > 0
               ? formatRelative(summary.updated_at, locale)
               : t["quiz.notAttempted"]}
           </span>
         </div>
-        <ol className="list">
+        <ol className="question-preview-list">
           {detail.questions.map((question, index) => (
-            <li className="list-item" key={question.id}>
-              <span className="mono small muted" style={{ width: "2rem" }}>{String(index + 1).padStart(2, "0")}</span>
-              <span className="list-main">
-                <span className="list-title" style={{ whiteSpace: "normal" }}>{question.prompt}</span>
-                <span className="list-sub">
+            <li className="question-preview-item" key={question.id}>
+              <span className="question-preview-index">{formatNumber(index + 1, locale)}</span>
+              <span className="question-preview-main">
+                <strong dir="auto">{isolateLtr(question.prompt)}</strong>
+                <small>
                   {question.type === "multiple_choice" ? t["import.multipleChoice"] : t["import.trueFalse"]}
-                  {question.type === "multiple_choice" ? ` · ${question.options.length} ${t["import.options"]}` : ""}
-                </span>
+                  {question.type === "multiple_choice" ? ` · ${formatNumber(question.options.length, locale)} ${t["import.options"]}` : ""}
+                </small>
               </span>
             </li>
           ))}
         </ol>
       </section>
 
-      <p className="section small muted">
-        <ImportIcon style={{ verticalAlign: "middle", marginInlineEnd: "0.35rem" }} />
+      <p className="quiz-foot-note">
+        <ImportIcon />
         {detail.quiz.source === "system" ? t["landing.sample"] : t["quiz.owner"]}
       </p>
     </>

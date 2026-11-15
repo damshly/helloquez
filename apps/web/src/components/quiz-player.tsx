@@ -4,7 +4,10 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { browserFetch, errorMessage } from "@/lib/api-client";
 import type { AttemptState, AttemptView, Feedback, PlayerQuestion } from "@/lib/api-types";
+import { booleanLabel, formatNumber, optionLabel } from "@/lib/i18n";
+import { isolateLtr } from "@/lib/bidi";
 import { useI18n } from "./i18n-provider";
+import { BrandMark } from "./brand-mark";
 import { ArrowIcon, CheckIcon, CloseIcon, SparkIcon } from "./icons";
 
 interface Props {
@@ -13,7 +16,7 @@ interface Props {
 
 export function QuizPlayer({ state }: Props) {
   const router = useRouter();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const questions = state.questions;
   const initialAnswers = new Map(state.answers.map((answer) => [answer.question_id, answer]));
   const firstUnanswered = questions.findIndex((question) => !initialAnswers.has(question.id));
@@ -98,140 +101,162 @@ export function QuizPlayer({ state }: Props) {
   }
 
   const answered = answers.size;
+  const progress = Math.round((answered / questions.length) * 100);
 
   return (
     <div className="player">
-      <div className="player-head">
-        <div>
-          <p className="eyebrow">{t("play.inProgress")}</p>
-          <p className="player-title">{state.quiz_title}</p>
+      <header className="player-top">
+        <div className="player-brand">
+          <span className="player-brand-mark"><BrandMark size={24} /></span>
+          <span>HelloQuez</span>
         </div>
-        <div className="row">
-          <span className="player-progress-note">{t("play.correctCount").replace("{correct}", String(correctCount)).replace("{total}", String(questions.length))}</span>
-          <button type="button" className="player-quit" onClick={quit} disabled={busy}>
-            {t("play.quit")}
-          </button>
+        <div className="player-progress-area">
+          <div className="player-progress-meta">
+            <strong dir="auto">{isolateLtr(state.quiz_title)}</strong>
+            <span>{t("play.questionOf").replace("{current}", formatNumber(index + 1, locale)).replace("{total}", formatNumber(questions.length, locale))}</span>
+          </div>
+          <div
+            className="player-progress"
+            role="progressbar"
+            aria-label={t("play.questionOf").replace("{current}", String(index + 1)).replace("{total}", String(questions.length))}
+            aria-valuenow={answered}
+            aria-valuemin={0}
+            aria-valuemax={questions.length}
+          >
+            <span style={{ width: `${progress}%` }} />
+          </div>
+        </div>
+        <button type="button" className="player-quit" onClick={quit} disabled={busy}>
+          <CloseIcon />
+          <span>{t("play.quit")}</span>
+        </button>
+      </header>
+
+      <div className="player-stage">
+        <div className="player-status-row">
+          <span className="badge accent">
+            {question.type === "multiple_choice" ? t("play.chooseOne") : t("play.trueOrFalse")}
+          </span>
+          <span className="player-score">
+            <SparkIcon />
+            {t("play.correctCount").replace("{correct}", formatNumber(correctCount, locale)).replace("{total}", formatNumber(questions.length, locale))}
+          </span>
+        </div>
+
+        <div className="question-card">
+          <h1 className="question-prompt" dir="auto">{isolateLtr(question.prompt)}</h1>
+
+          {question.type === "multiple_choice" ? (
+            <div className="option-list" role="radiogroup" aria-label={t("play.chooseOne")}>
+              {question.options.map((option, optionIndex) => {
+                const isSelected = selection === option.id;
+                const isCorrectOption = feedback?.correct_option_id === option.id;
+                const isWrong = Boolean(feedback && isSelected && !feedback.is_correct);
+                const className = [
+                  "option",
+                  isSelected ? "selected" : "",
+                  feedback && isCorrectOption ? "correct" : "",
+                  isWrong ? "wrong" : "",
+                ].filter(Boolean).join(" ");
+                return (
+                  <label
+                    className={className}
+                    key={option.id}
+                    onClick={() => !feedback && !busy && setSelection(option.id)}
+                  >
+                    <input
+                      type="radio"
+                      name="answer"
+                      value={option.id}
+                      checked={isSelected}
+                      disabled={Boolean(feedback) || busy}
+                      onChange={() => setSelection(option.id)}
+                    />
+                    <span className="option-key">
+                      {feedback && isCorrectOption ? <CheckIcon /> : isWrong ? <CloseIcon /> : optionLabel(optionIndex, locale)}
+                    </span>
+                    <span className="option-text" dir="auto">{isolateLtr(option.text)}</span>
+                  </label>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="option-list" role="radiogroup" aria-label={t("play.trueOrFalse")}>
+              {[true, false].map((value) => {
+                const isSelected = selection === value;
+                const isCorrectOption = feedback?.correct_answer === value;
+                const isWrong = Boolean(feedback && isSelected && !feedback.is_correct);
+                const className = [
+                  "option",
+                  isSelected ? "selected" : "",
+                  feedback && isCorrectOption ? "correct" : "",
+                  isWrong ? "wrong" : "",
+                ].filter(Boolean).join(" ");
+                return (
+                  <label
+                    className={className}
+                    key={String(value)}
+                    onClick={() => !feedback && !busy && setSelection(value)}
+                  >
+                    <input
+                      type="radio"
+                      name="answer"
+                      value={String(value)}
+                      checked={isSelected}
+                      disabled={Boolean(feedback) || busy}
+                      onChange={() => setSelection(value)}
+                    />
+                    <span className="option-key">{feedback && isCorrectOption ? <CheckIcon /> : isWrong ? <CloseIcon /> : booleanLabel(value, locale)}</span>
+                    <span className="option-text">{value ? t("design.true") : t("design.false")}</span>
+                  </label>
+                );
+              })}
+            </div>
+          )}
+
+          {feedback ? (
+            <div className={`feedback ${feedback.is_correct ? "correct" : "wrong"}`} role="status">
+              <span className="feedback-icon">
+                {feedback.is_correct ? <CheckIcon /> : <CloseIcon />}
+              </span>
+              <div>
+                <strong>{feedback.is_correct ? t("play.correct") : t("play.notQuite")}</strong>
+                {!feedback.is_correct ? (
+                  <p>
+                    {isolateLtr(t("play.theAnswer").replace(
+                      "{answer}",
+                      question.type === "true_false"
+                        ? feedback.correct_answer
+                          ? t("design.true")
+                          : t("design.false")
+                        : (feedback.correct_option_text ?? "—"),
+                    ))}
+                  </p>
+                ) : null}
+                {feedback.explanation ? <p>{isolateLtr(feedback.explanation)}</p> : null}
+              </div>
+            </div>
+          ) : null}
+
+          {error ? <p className="error-text" role="alert">{error}</p> : null}
         </div>
       </div>
 
-      {questions.length <= 12 ? (
-        <div className="trail" aria-label={t("play.inProgress")}>
-          {questions.map((item, itemIndex) => (
-            <span
-              key={item.id}
-              className={`trail-dot${answers.has(item.id) ? " done" : itemIndex === index ? " current" : ""}`}
-            />
-          ))}
-        </div>
-      ) : (
-        <div className="trail" role="progressbar" aria-valuenow={answered} aria-valuemin={0} aria-valuemax={questions.length}>
-          <span className="trail-dot done" style={{ flex: answered || 0.01 }} />
-          <span className="trail-dot" style={{ flex: Math.max(0.01, questions.length - answered) }} />
-        </div>
-      )}
-
-      <div className="question-card">
-        <p className="eyebrow">
-          {t("play.questionOf").replace("{current}", String(index + 1)).replace("{total}", String(questions.length))} ·{" "}
-          {question.type === "multiple_choice" ? t("play.chooseOne") : t("play.trueOrFalse")}
-        </p>
-        <h1 className="question-prompt">{question.prompt}</h1>
-
-        {question.type === "multiple_choice" ? (
-          <div className="option-list" role="radiogroup" aria-label={t("play.chooseOne")}>
-            {question.options.map((option, optionIndex) => {
-              const isSelected = selection === option.id;
-              const isCorrectOption = feedback?.correct_option_id === option.id;
-              const isWrong = Boolean(feedback && isSelected && !feedback.is_correct);
-              const className = [
-                "option",
-                isSelected ? "selected" : "",
-                feedback && isCorrectOption ? "correct" : "",
-                isWrong ? "wrong" : "",
-              ].filter(Boolean).join(" ");
-              return (
-                <label className={className} key={option.id}>
-                  <input
-                    type="radio"
-                    name="answer"
-                    value={option.id}
-                    checked={isSelected}
-                    disabled={Boolean(feedback) || busy}
-                    onChange={() => setSelection(option.id)}
-                  />
-                  <span className="option-key">
-                    {feedback && isCorrectOption ? <CheckIcon /> : isWrong ? <CloseIcon /> : String.fromCharCode(65 + optionIndex)}
-                  </span>
-                  <span className="option-text">{option.text}</span>
-                </label>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="option-list" role="radiogroup" aria-label={t("play.trueOrFalse")}>
-            {[true, false].map((value) => {
-              const isSelected = selection === value;
-              const isCorrectOption = feedback?.correct_answer === value;
-              const isWrong = Boolean(feedback && isSelected && !feedback.is_correct);
-              const className = [
-                "option",
-                isSelected ? "selected" : "",
-                feedback && isCorrectOption ? "correct" : "",
-                isWrong ? "wrong" : "",
-              ].filter(Boolean).join(" ");
-              return (
-                <label className={className} key={String(value)}>
-                  <input
-                    type="radio"
-                    name="answer"
-                    value={String(value)}
-                    checked={isSelected}
-                    disabled={Boolean(feedback) || busy}
-                    onChange={() => setSelection(value)}
-                  />
-                  <span className="option-key">{feedback && isCorrectOption ? <CheckIcon /> : isWrong ? <CloseIcon /> : value ? "T" : "F"}</span>
-                  <span className="option-text">{value ? t("design.true") : t("design.false")}</span>
-                </label>
-              );
-            })}
-          </div>
-        )}
-
-        {feedback ? (
-          <div className={`feedback ${feedback.is_correct ? "correct" : "wrong"}`} role="status">
-            <strong>{feedback.is_correct ? t("play.correct") : t("play.notQuite")}</strong>
-            {!feedback.is_correct ? (
-              <p>
-                {t("play.theAnswer").replace(
-                  "{answer}",
-                  question.type === "true_false"
-                    ? feedback.correct_answer
-                      ? t("design.true")
-                      : t("design.false")
-                    : (feedback.correct_option_text ?? "—"),
-                )}
-              </p>
-            ) : null}
-            {feedback.explanation ? <p style={{ marginBlockStart: "0.35rem" }}>{feedback.explanation}</p> : null}
-          </div>
-        ) : null}
-
-        {error ? <p className="error-text" role="alert">{error}</p> : null}
-
+      <footer className="player-footer">
+        <p className="player-note">{t("play.saved")}</p>
         <div className="player-actions">
+          {!feedback && selection === null ? <span className="player-hint">{t("play.pickAnswer")}</span> : null}
           {!feedback ? (
-            <button type="button" className="btn btn-primary" onClick={submit} disabled={selection === null || busy}>
+            <button type="button" className="btn btn-primary btn-lg" onClick={submit} disabled={selection === null || busy}>
               {t("play.check")} <ArrowIcon />
             </button>
           ) : (
-            <button type="button" className="btn btn-primary" onClick={next} disabled={busy}>
+            <button type="button" className="btn btn-primary btn-lg" onClick={next} disabled={busy}>
               {isLast ? <>{t("play.seeResults")} <SparkIcon /></> : <>{t("play.continue")} <ArrowIcon /></>}
             </button>
           )}
-          {!feedback && selection === null ? <span className="small muted">{t("play.pickAnswer")}</span> : null}
         </div>
-        <p className="player-note">{t("play.saved")}</p>
-      </div>
+      </footer>
     </div>
   );
 }
