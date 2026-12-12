@@ -19,18 +19,22 @@ implemented here in Go; its Next.js/SQLite implementation is not reused.
 
 ## Quick start
 
+Start the complete local development environment with one command:
+
 ```bash
-# 1. Start PostgreSQL (and Mailpit, unused in the MVP)
-docker compose -f infrastructure/compose/compose.dev.yml up -d postgres
-
-# 2. Start the API on :8090
-make api
-
-# 3. In another terminal, start the web app on :3010
-make web
+make up
 ```
 
-Open <http://127.0.0.1:3010>.
+This starts PostgreSQL, the Go API on `:8090`, and Next.js on `:3010`. On first run, missing local environment files are copied from their `.env.example` templates; no packages are installed automatically.
+
+```bash
+make status    # Check services
+make logs      # Follow API and web logs
+make restart   # Restart the complete environment
+make down      # Stop services without deleting PostgreSQL data
+```
+
+Open <http://127.0.0.1:3010>. The old foreground commands `make api` and `make web` remain available for debugging, but should not be run alongside `make up`.
 
 ### Open it from your phone or another computer
 

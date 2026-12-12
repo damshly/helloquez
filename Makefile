@@ -2,43 +2,66 @@ SHELL := /bin/bash
 
 API_DIR := apps/api
 WEB_DIR := apps/web
-API_URL := http://127.0.0.1:8090
+DEV_SCRIPT := ./scripts/dev.sh
 
-.PHONY: help api web dev test test-api test-web migrate seed openapi fmt clean
+.PHONY: help up down start stop restart status logs api web dev test test-api test-web migrate seed openapi fmt clean
 
 help:
-	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
+	@printf "HelloQuez commands:\n"
+	@printf "  %-14s %s\n" "up" "Start PostgreSQL, Go API and Next.js"
+	@printf "  %-14s %s\n" "down" "Stop all development services (preserve database)"
+	@printf "  %-14s %s\n" "restart" "Restart all development services"
+	@printf "  %-14s %s\n" "status" "Show service health"
+	@printf "  %-14s %s\n" "logs" "Follow API and web logs"
+	@printf "  %-14s %s\n" "test" "Run Go tests, web typecheck and production build"
+	@printf "  %-14s %s\n" "migrate" "Apply database migrations"
+	@printf "  %-14s %s\n" "seed" "Seed the system sample quiz"
 
-api: ## Run the Go API on :8090
-	cd $(API_DIR) && go run ./cmd/api
+up start:
+	@$(DEV_SCRIPT) up
 
-web: ## Run the Next.js app on :3010
+down stop:
+	@$(DEV_SCRIPT) down
+
+restart:
+	@$(DEV_SCRIPT) restart
+
+status:
+	@$(DEV_SCRIPT) status
+
+logs:
+	@$(DEV_SCRIPT) logs
+
+# Individual foreground commands remain available for debugging.
+api:
+	cd $(API_DIR) && set -a && source .env && set +a && go run ./cmd/api
+
+web:
 	cd $(WEB_DIR) && pnpm dev
 
-dev: ## Start PostgreSQL, then print the two commands to run
-	docker compose -f infrastructure/compose/compose.dev.yml up -d postgres
-	@echo "PostgreSQL is ready. Run 'make api' and 'make web' in separate terminals."
+# Compatibility alias: start the complete environment.
+dev: up
 
-test: test-api test-web ## Run all checks
+test: test-api test-web
 
-test-api: ## Go unit and integration tests
+test-api:
 	cd $(API_DIR) && go test ./...
 
-test-web: ## Web typecheck and production build
+test-web:
 	cd $(WEB_DIR) && pnpm typecheck && pnpm build
 
-migrate: ## Apply database migrations
-	cd $(API_DIR) && go run ./cmd/migrate
+migrate:
+	cd $(API_DIR) && set -a && source .env && set +a && go run ./cmd/migrate
 
-seed: ## Seed the system sample quiz
-	cd $(API_DIR) && go run ./cmd/api -seed-only
+seed:
+	cd $(API_DIR) && set -a && source .env && set +a && go run ./cmd/api -seed-only
 
-openapi: ## Regenerate web API types from the OpenAPI contract
+openapi:
 	cd $(WEB_DIR) && pnpm openapi
 
-fmt: ## Format Go and TypeScript
+fmt:
 	cd $(API_DIR) && gofmt -w .
 	cd $(WEB_DIR) && pnpm format
 
 clean:
-	rm -rf $(WEB_DIR)/.next $(WEB_DIR)/node_modules
+	rm -rf $(WEB_DIR)/.next

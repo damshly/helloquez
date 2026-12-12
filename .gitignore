@@ -31,6 +31,9 @@ build/
 *.db-wal
 pgdata/
 
+# Local development runtime state
+.run/
+
 # Logs
 *.log
 npm-debug.log*
